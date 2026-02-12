@@ -4,3 +4,7 @@ export { exportSVG } from "./export";
 export type { ExportSVGOptions } from "./export";
 export { N2_DEFAULT_STYLE, resolveStyle } from "./style";
 export type { N2Style, N2StyleInput } from "./style";
+export { estimateTextWidth, layoutDiagram, computeConnectionEndpoints } from "./layout";
+export type { ConnectionEndpoints, WidthMeasurer } from "./layout";
+export { renderElement, renderConnection, renderCouplingPoint, measureTextWidth } from "./renderer";
+export type { RenderOptions } from "./renderer";

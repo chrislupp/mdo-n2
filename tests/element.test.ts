@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { Connection, ConnectionValidator, N2Element } from "../src/element";
 import { N2_DEFAULT_STYLE } from "../src/style";
-import { createSvgSelection, makeElement } from "./setup";
+import { makeElement } from "./setup";
 
 // ---------------------------------------------------------------------------
 // Connection
@@ -13,12 +13,6 @@ describe("Connection", () => {
     expect(c.targetElementId).toBe("tgt");
     expect(c.outputName).toBe("out");
     expect(c.inputName).toBe("in");
-  });
-
-  it("exposes legacy id1/id2 getters", () => {
-    const c = new Connection("src", "tgt", "out", "in");
-    expect(c.id1).toBe("src");
-    expect(c.id2).toBe("tgt");
   });
 });
 
@@ -208,98 +202,5 @@ describe("N2Element IO management", () => {
     el.addConnection("tgt", "out", "in");
     expect(el.removeConnection("tgt", "out", "in")).toBe(true);
     expect(el.removeConnection("tgt", "out", "in")).toBe(false);
-  });
-
-  it("add_connection (legacy) uses placeholder port names", () => {
-    el.add_connection("a", "b");
-    expect(el.conn).toHaveLength(1);
-    expect(el.conn[0].outputName).toBe("output");
-    expect(el.conn[0].inputName).toBe("input");
-  });
-});
-
-// ---------------------------------------------------------------------------
-// N2Element.draw – DOM tests
-// ---------------------------------------------------------------------------
-describe("N2Element.draw", () => {
-  it("appends <g> with <rect> and <text> for disciplines", () => {
-    const svg = createSvgSelection();
-    const el = makeElement("Disc", "disc", "discipline");
-    el.draw(svg);
-
-    const g = svg.select("g.element-group");
-    expect(g.empty()).toBe(false);
-    expect(g.select("rect").empty()).toBe(false);
-    expect(g.select("text").text()).toBe("Disc");
-  });
-
-  it("stroke color varies by type", () => {
-    for (const type of ["discipline", "optimizer", "solver", "partition"] as const) {
-      const svg = createSvgSelection();
-      const el = makeElement("T", `t-${type}`, type);
-      // partition/group need children to have non-zero dimensions
-      if (type === "partition") {
-        el.children.push(makeElement("C", `c-${type}`, "discipline"));
-      }
-      el.draw(svg);
-      const stroke = svg.select("rect").style("stroke");
-      expect(stroke).toBe(N2_DEFAULT_STYLE.elements[type].strokeColor);
-    }
-  });
-
-  it("fill color varies by mode", () => {
-    // light mode (default)
-    const svgLight = createSvgSelection();
-    const light = makeElement("L", "l", "discipline");
-    light.draw(svgLight);
-    expect(svgLight.select("rect").style("fill")).toBe(N2_DEFAULT_STYLE.fill.lightMode);
-
-    // dark mode
-    const svgDark = createSvgSelection();
-    const dark = makeElement("D", "d", "discipline");
-    dark.isDarkMode = true;
-    dark.draw(svgDark);
-    expect(svgDark.select("rect").style("fill")).toBe(N2_DEFAULT_STYLE.fill.darkMode);
-
-    // export mode
-    const svgExport = createSvgSelection();
-    const exp = makeElement("E", "e", "discipline");
-    exp.isExportMode = true;
-    exp.draw(svgExport);
-    expect(svgExport.select("rect").style("fill")).toBe(N2_DEFAULT_STYLE.fill.exportMode);
-  });
-
-  it("partition gets dash pattern", () => {
-    const svg = createSvgSelection();
-    const el = makeElement("P", "p", "partition");
-    el.children.push(makeElement("C", "c", "discipline"));
-    el.draw(svg);
-    expect(svg.select("rect").style("stroke-dasharray")).toBe(N2_DEFAULT_STYLE.dimensions.partitionDashPattern);
-  });
-
-  it("group/partition: no text, dimensions from children", () => {
-    const svg = createSvgSelection();
-    const child = makeElement("C", "c", "discipline");
-    const group = makeElement("G", "grp", "group");
-    group.children.push(child);
-    group.draw(svg);
-    expect(svg.select("text").empty()).toBe(true);
-    expect(group.width).toBe(child.width);
-    expect(group.height).toBe(child.height);
-  });
-
-  it("optimizer/solver: radius = height/2", () => {
-    const svg = createSvgSelection();
-    const opt = makeElement("O", "opt", "optimizer");
-    opt.draw(svg);
-    expect(opt.radius).toBe(opt.height / 2);
-  });
-
-  it("nothing rendered when width or height is 0", () => {
-    const svg = createSvgSelection();
-    const el = makeElement("Z", "z", "group");
-    // group with no children → width=0, height=0
-    el.draw(svg);
-    expect(svg.select("g.element-group").empty()).toBe(true);
   });
 });

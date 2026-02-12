@@ -10,7 +10,7 @@ import { writeFileSync } from "fs";
 
 // Create a simple N2 diagram
 const data = new N2Data();
-data.fontFamily = "Arial";
+data.style = { text: { fontFamily: "Arial" } };
 
 // Create disciplines
 const aero = new N2Element("Aerodynamics", "aero", "discipline");
