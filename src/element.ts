@@ -214,7 +214,6 @@ export class N2Element {
         if (this.isExportMode) {
             fillColor = s.fill.exportMode;
         } else {
-            // Use glassmorphism fills for display mode
             fillColor = this.isDarkMode ? s.fill.darkMode : s.fill.lightMode;
         }
 
@@ -257,13 +256,6 @@ export class N2Element {
                 .style("stroke", strokeColor)
                 .style("stroke-width", stroke)
                 .style("pointer-events", "all");
-
-            // Add glassmorphism effects for display mode (not export)
-            if (!this.isExportMode && !isContainer) {
-                rect.style("backdrop-filter", `blur(${s.glassmorphism.backdropBlur})`)
-                    .style("-webkit-backdrop-filter", `blur(${s.glassmorphism.backdropBlur})`)
-                    .style("border", s.glassmorphism.border);
-            }
 
             if (this.type == "partition") {
                 rect.style("stroke-dasharray", s.dimensions.partitionDashPattern);

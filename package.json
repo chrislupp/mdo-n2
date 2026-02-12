@@ -25,6 +25,8 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "clean": "rm -rf dist",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "example": "tsx examples/export-svg.ts",
     "prepublishOnly": "npm run build"
   },
@@ -38,7 +40,8 @@
     "jsdom": "^27.0.1",
     "tsup": "^8.4.0",
     "tsx": "^4.21.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.4"
   },
   "license": "Apache-2.0"
 }

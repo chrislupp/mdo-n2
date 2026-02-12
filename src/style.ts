@@ -64,12 +64,6 @@ export interface N2DeleteButtonStyles {
   iconStrokeWidth: number;
 }
 
-/** Display-mode glassmorphism effects. */
-export interface N2GlassmorphismStyles {
-  backdropBlur: string;
-  border: string;
-}
-
 /** Full style definition for an N2 diagram. */
 export interface N2Style {
   elements: N2ElementStyles;
@@ -79,7 +73,6 @@ export interface N2Style {
   connection: N2ConnectionStyles;
   couplingPoint: N2CouplingPointStyles;
   deleteButton: N2DeleteButtonStyles;
-  glassmorphism: N2GlassmorphismStyles;
 }
 
 /** User-facing style input — all properties optional. */
@@ -133,10 +126,6 @@ export const N2_DEFAULT_STYLE: N2Style = {
     color: "#d32f2f",
     strokeWidth: 1.5,
     iconStrokeWidth: 2,
-  },
-  glassmorphism: {
-    backdropBlur: "8px",
-    border: "1px solid rgba(255, 255, 255, 0.2)",
   },
 };
 
