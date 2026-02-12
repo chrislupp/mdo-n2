@@ -10,6 +10,10 @@ export class N2Data {
     isDarkMode?: boolean;
     isExportMode?: boolean;
     style?: N2StyleInput;
+    annotate?: boolean;
+
+    private _lastXStart = 0;
+    private _lastYStart = 0;
 
     constructor() {
         this.disciplines = [];
@@ -20,6 +24,9 @@ export class N2Data {
     }
 
     createDiagram(xStart: number, yStart: number, selection: Selection<any, any, any, any>) {
+        this._lastXStart = xStart;
+        this._lastYStart = yStart;
+
         const resolved = this.getResolvedStyle();
 
         const options: RenderOptions = {
@@ -27,6 +34,7 @@ export class N2Data {
             isDarkMode: this.isDarkMode,
             isExportMode: this.isExportMode,
             fontFamily: resolved.text.fontFamily,
+            annotate: this.annotate,
         };
 
         // Create connection groups first (so they appear behind elements in the DOM)
@@ -59,6 +67,28 @@ export class N2Data {
             renderConnection(ep, selection, options);
             renderCouplingPoint(ep, selection, options);
         }
+    }
+
+    findElementAt(x: number, y: number): N2Element | null {
+        let hit: N2Element | null = null;
+        const search = (elements: N2Element[]) => {
+            for (const el of elements) {
+                if (
+                    x >= el.x && x <= el.x + el.width &&
+                    y >= el.y && y <= el.y + el.height
+                ) {
+                    hit = el;
+                    search(el.children);
+                }
+            }
+        };
+        search(this.disciplines);
+        return hit;
+    }
+
+    redraw(selection: Selection<any, any, any, any>): void {
+        selection.selectAll("*").remove();
+        this.createDiagram(this._lastXStart, this._lastYStart, selection);
     }
 
     findElement(id: string): N2Element | null {

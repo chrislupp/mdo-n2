@@ -8,6 +8,7 @@ export interface RenderOptions {
     isDarkMode?: boolean;
     isExportMode?: boolean;
     fontFamily?: string;
+    annotate?: boolean;
 }
 
 /**
@@ -79,6 +80,10 @@ export function renderElement(
     const elementGroup = selection.append("g")
         .attr("class", "element-group");
 
+    if (options.annotate) {
+        elementGroup.attr("data-element-id", element.id);
+    }
+
     const rect = elementGroup.append("rect")
         .attr("id", element.id)
         .attr("x", element.x)
@@ -96,7 +101,7 @@ export function renderElement(
     }
 
     if (!isContainer) {
-        elementGroup.append("text")
+        const textEl = elementGroup.append("text")
             .attr("class", "element-text")
             .attr("x", element.x + element.width / 2)
             .attr("y", element.y + element.height / 2)
@@ -107,6 +112,10 @@ export function renderElement(
             .style("font-weight", s.text.fontWeight)
             .style("fill", options.isDarkMode ? s.text.darkColor : s.text.lightColor)
             .text(element.name);
+
+        if (options.annotate) {
+            textEl.attr("data-element-id", element.id);
+        }
     }
 }
 
@@ -148,11 +157,19 @@ export function renderCouplingPoint(
     const s = options.style;
     const coupleGroup = selection.select<SVGGElement>("#coupling");
 
-    coupleGroup.append("circle")
+    const circle = coupleGroup.append("circle")
         .attr("cx", endpoints.xMid)
         .attr("cy", endpoints.yMid)
         .attr("r", s.couplingPoint.radius)
         .attr("stroke", s.couplingPoint.stroke)
         .attr("stroke-width", s.couplingPoint.strokeWidth)
         .attr("fill", s.couplingPoint.fill);
+
+    if (options.annotate) {
+        circle
+            .attr("data-source", endpoints.sourceElementId)
+            .attr("data-target", endpoints.targetElementId)
+            .attr("data-output", endpoints.outputName)
+            .attr("data-input", endpoints.inputName);
+    }
 }

@@ -98,6 +98,28 @@ describe("renderElement", () => {
         renderElement(el, svg, defaultOptions());
         expect(svg.select("g.element-group").empty()).toBe(true);
     });
+
+    it("annotate: true adds data-element-id on <g> and <text>", () => {
+        const svg = createSvgSelection();
+        const el = makeElement("Ann", "ann-1", "discipline");
+        el.width = 100; el.height = 44;
+        renderElement(el, svg, defaultOptions({ annotate: true }));
+
+        const g = svg.select("g.element-group");
+        expect(g.attr("data-element-id")).toBe("ann-1");
+        expect(g.select("text").attr("data-element-id")).toBe("ann-1");
+    });
+
+    it("annotate: false (default) does not add data-element-id", () => {
+        const svg = createSvgSelection();
+        const el = makeElement("No", "no-1", "discipline");
+        el.width = 100; el.height = 44;
+        renderElement(el, svg, defaultOptions());
+
+        const g = svg.select("g.element-group");
+        expect(g.attr("data-element-id")).toBeNull();
+        expect(g.select("text").attr("data-element-id")).toBeNull();
+    });
 });
 
 // ---------------------------------------------------------------------------
@@ -144,6 +166,33 @@ describe("renderCouplingPoint", () => {
 
         const circle = svg.select("#coupling circle");
         expect(circle.empty()).toBe(false);
+    });
+
+    it("annotate: true adds data-source/target/output/input", () => {
+        const svg = createSvgSelection();
+        svg.append("g").attr("id", "coupling");
+
+        const ep = sampleEndpoints();
+        renderCouplingPoint(ep, svg, defaultOptions({ annotate: true }));
+
+        const circle = svg.select("#coupling circle");
+        expect(circle.attr("data-source")).toBe("src");
+        expect(circle.attr("data-target")).toBe("tgt");
+        expect(circle.attr("data-output")).toBe("out");
+        expect(circle.attr("data-input")).toBe("in");
+    });
+
+    it("annotate: false does not add data attributes", () => {
+        const svg = createSvgSelection();
+        svg.append("g").attr("id", "coupling");
+
+        renderCouplingPoint(sampleEndpoints(), svg, defaultOptions());
+
+        const circle = svg.select("#coupling circle");
+        expect(circle.attr("data-source")).toBeNull();
+        expect(circle.attr("data-target")).toBeNull();
+        expect(circle.attr("data-output")).toBeNull();
+        expect(circle.attr("data-input")).toBeNull();
     });
 });
 
