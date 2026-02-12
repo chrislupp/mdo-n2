@@ -12,7 +12,6 @@ describe("N2_DEFAULT_STYLE", () => {
         "dimensions",
         "connection",
         "couplingPoint",
-        "deleteButton",
       ]),
     );
   });

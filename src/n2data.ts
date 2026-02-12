@@ -9,7 +9,6 @@ export class N2Data {
     disciplines: N2Element[];
     isDarkMode?: boolean;
     isExportMode?: boolean;
-    isEditMode?: boolean;
     style?: N2StyleInput;
 
     constructor() {
@@ -27,7 +26,6 @@ export class N2Data {
             style: resolved,
             isDarkMode: this.isDarkMode,
             isExportMode: this.isExportMode,
-            isEditMode: this.isEditMode,
             fontFamily: resolved.text.fontFamily,
         };
 

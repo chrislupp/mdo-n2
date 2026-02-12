@@ -90,21 +90,11 @@ describe("N2Data.createDiagram", () => {
     expect(polylines.size()).toBeGreaterThan(0);
   });
 
-  it("draws coupling circles in view mode", () => {
+  it("draws coupling circles", () => {
     const svg = createSvgSelection();
     const data = makeN2Data();
-    data.isEditMode = false;
     data.createDiagram(0, 0, svg);
     const couplingCircles = svg.select("#coupling").selectAll("circle");
     expect(couplingCircles.size()).toBeGreaterThan(0);
-  });
-
-  it("draws delete buttons in edit mode", () => {
-    const svg = createSvgSelection();
-    const data = makeN2Data();
-    data.isEditMode = true;
-    data.createDiagram(0, 0, svg);
-    const deleteButtons = svg.selectAll(".connection-delete-button");
-    expect(deleteButtons.size()).toBeGreaterThan(0);
   });
 });

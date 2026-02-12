@@ -54,16 +54,6 @@ export interface N2CouplingPointStyles {
   radius: number;
 }
 
-/** Edit-mode delete circles. */
-export interface N2DeleteButtonStyles {
-  radius: number;
-  lightBackground: string;
-  darkBackground: string;
-  color: string;
-  strokeWidth: number;
-  iconStrokeWidth: number;
-}
-
 /** Full style definition for an N2 diagram. */
 export interface N2Style {
   elements: N2ElementStyles;
@@ -72,7 +62,6 @@ export interface N2Style {
   dimensions: N2DimensionStyles;
   connection: N2ConnectionStyles;
   couplingPoint: N2CouplingPointStyles;
-  deleteButton: N2DeleteButtonStyles;
 }
 
 /** User-facing style input — all properties optional. */
@@ -118,14 +107,6 @@ export const N2_DEFAULT_STYLE: N2Style = {
     stroke: "#6B6F6A",
     strokeWidth: 1.5,
     radius: 7,
-  },
-  deleteButton: {
-    radius: 10,
-    lightBackground: "white",
-    darkBackground: "#2E2E2E",
-    color: "#d32f2f",
-    strokeWidth: 1.5,
-    iconStrokeWidth: 2,
   },
 };
 

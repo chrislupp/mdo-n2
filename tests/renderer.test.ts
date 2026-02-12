@@ -135,7 +135,7 @@ describe("renderConnection", () => {
 // renderCouplingPoint
 // ---------------------------------------------------------------------------
 describe("renderCouplingPoint", () => {
-    it("view mode: renders coupling circle with data attributes", () => {
+    it("renders coupling circle with data attributes", () => {
         const svg = createSvgSelection();
         svg.append("g").attr("id", "connections");
         svg.append("g").attr("id", "coupling");
@@ -146,46 +146,6 @@ describe("renderCouplingPoint", () => {
         expect(circle.empty()).toBe(false);
         expect(circle.attr("data-source")).toBe("src");
         expect(circle.attr("data-target")).toBe("tgt");
-    });
-
-    it("edit mode: renders delete button group with circle + path + data attributes", () => {
-        const svg = createSvgSelection();
-        svg.append("g").attr("id", "connections");
-        svg.append("g").attr("id", "coupling");
-
-        const ep = sampleEndpoints({ sourceElementId: "s1", targetElementId: "t1", outputName: "out1", inputName: "in1" });
-        renderCouplingPoint(ep, svg, defaultOptions({ isEditMode: true }));
-
-        const btn = svg.select(".connection-delete-button");
-        expect(btn.empty()).toBe(false);
-        expect(btn.attr("data-source")).toBe("s1");
-        expect(btn.attr("data-target")).toBe("t1");
-        expect(btn.attr("data-output")).toBe("out1");
-        expect(btn.attr("data-input")).toBe("in1");
-        expect(btn.select("circle").empty()).toBe(false);
-        expect(btn.select("path").empty()).toBe(false);
-    });
-
-    it("delete button uses dark background when isDarkMode", () => {
-        const svg = createSvgSelection();
-        svg.append("g").attr("id", "connections");
-        svg.append("g").attr("id", "coupling");
-
-        renderCouplingPoint(sampleEndpoints(), svg, defaultOptions({ isEditMode: true, isDarkMode: true }));
-        expect(svg.select(".connection-delete-button circle").attr("fill")).toBe(
-            N2_DEFAULT_STYLE.deleteButton.darkBackground,
-        );
-    });
-
-    it("delete button uses light background when not isDarkMode", () => {
-        const svg = createSvgSelection();
-        svg.append("g").attr("id", "connections");
-        svg.append("g").attr("id", "coupling");
-
-        renderCouplingPoint(sampleEndpoints(), svg, defaultOptions({ isEditMode: true, isDarkMode: false }));
-        expect(svg.select(".connection-delete-button circle").attr("fill")).toBe(
-            N2_DEFAULT_STYLE.deleteButton.lightBackground,
-        );
     });
 });
 

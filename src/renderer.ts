@@ -7,7 +7,6 @@ export interface RenderOptions {
     style: N2Style;
     isDarkMode?: boolean;
     isExportMode?: boolean;
-    isEditMode?: boolean;
     fontFamily?: string;
 }
 
@@ -143,8 +142,7 @@ export function renderConnection(
 }
 
 /**
- * Draw a coupling circle (view mode) or delete button (edit mode) into the `#coupling` group.
- * Extracted from N2Data.draw_connection (coupling portion).
+ * Draw a coupling circle into the `#coupling` group.
  */
 export function renderCouplingPoint(
     endpoints: ConnectionEndpoints,
@@ -154,39 +152,16 @@ export function renderCouplingPoint(
     const s = options.style;
     const coupleGroup = selection.select<SVGGElement>("#coupling");
 
-    if (options.isEditMode) {
-        const deleteGroup = coupleGroup.append("g")
-            .attr("class", "connection-delete-button")
-            .attr("transform", `translate(${endpoints.xMid}, ${endpoints.yMid})`)
-            .attr("data-source", endpoints.sourceElementId)
-            .attr("data-target", endpoints.targetElementId)
-            .attr("data-output", endpoints.outputName)
-            .attr("data-input", endpoints.inputName)
-            .style("pointer-events", "all");
-
-        deleteGroup.append("circle")
-            .attr("r", s.deleteButton.radius)
-            .attr("fill", options.isDarkMode ? s.deleteButton.darkBackground : s.deleteButton.lightBackground)
-            .attr("stroke", s.deleteButton.color)
-            .attr("stroke-width", s.deleteButton.strokeWidth);
-
-        deleteGroup.append("path")
-            .attr("d", "M-4,-4 L4,4 M-4,4 L4,-4")
-            .attr("stroke", s.deleteButton.color)
-            .attr("stroke-width", s.deleteButton.iconStrokeWidth)
-            .attr("stroke-linecap", "round");
-    } else {
-        coupleGroup.append("circle")
-            .attr("cx", endpoints.xMid)
-            .attr("cy", endpoints.yMid)
-            .attr("r", s.couplingPoint.radius)
-            .attr("stroke", s.couplingPoint.stroke)
-            .attr("stroke-width", s.couplingPoint.strokeWidth)
-            .attr("fill", s.couplingPoint.fill)
-            .style("pointer-events", "all")
-            .attr("data-source", endpoints.sourceElementId)
-            .attr("data-target", endpoints.targetElementId)
-            .attr("data-output", endpoints.outputName)
-            .attr("data-input", endpoints.inputName);
-    }
+    coupleGroup.append("circle")
+        .attr("cx", endpoints.xMid)
+        .attr("cy", endpoints.yMid)
+        .attr("r", s.couplingPoint.radius)
+        .attr("stroke", s.couplingPoint.stroke)
+        .attr("stroke-width", s.couplingPoint.strokeWidth)
+        .attr("fill", s.couplingPoint.fill)
+        .style("pointer-events", "all")
+        .attr("data-source", endpoints.sourceElementId)
+        .attr("data-target", endpoints.targetElementId)
+        .attr("data-output", endpoints.outputName)
+        .attr("data-input", endpoints.inputName);
 }
