@@ -135,7 +135,7 @@ describe("renderConnection", () => {
 // renderCouplingPoint
 // ---------------------------------------------------------------------------
 describe("renderCouplingPoint", () => {
-    it("renders coupling circle with data attributes", () => {
+    it("renders coupling circle", () => {
         const svg = createSvgSelection();
         svg.append("g").attr("id", "connections");
         svg.append("g").attr("id", "coupling");
@@ -144,8 +144,6 @@ describe("renderCouplingPoint", () => {
 
         const circle = svg.select("#coupling circle");
         expect(circle.empty()).toBe(false);
-        expect(circle.attr("data-source")).toBe("src");
-        expect(circle.attr("data-target")).toBe("tgt");
     });
 });
 

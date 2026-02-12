@@ -77,8 +77,7 @@ export function renderElement(
     }
 
     const elementGroup = selection.append("g")
-        .attr("class", "element-group")
-        .attr("data-element-id", element.id);
+        .attr("class", "element-group");
 
     const rect = elementGroup.append("rect")
         .attr("id", element.id)
@@ -90,8 +89,7 @@ export function renderElement(
         .attr("ry", element.radius)
         .style("fill", isContainer ? s.fill.groupFill : fillColor)
         .style("stroke", strokeColor)
-        .style("stroke-width", s.dimensions.strokeWidth)
-        .style("pointer-events", "all");
+        .style("stroke-width", s.dimensions.strokeWidth);
 
     if (element.type === "partition") {
         rect.style("stroke-dasharray", s.dimensions.partitionDashPattern);
@@ -100,12 +98,10 @@ export function renderElement(
     if (!isContainer) {
         elementGroup.append("text")
             .attr("class", "element-text")
-            .attr("data-element-id", element.id)
             .attr("x", element.x + element.width / 2)
             .attr("y", element.y + element.height / 2)
             .style("text-anchor", "middle")
             .attr("dominant-baseline", "middle")
-            .style("pointer-events", "none")
             .style("font-family", options.fontFamily || s.text.fontFamily)
             .style("font-size", `${s.text.fontSize}px`)
             .style("font-weight", s.text.fontWeight)
@@ -158,10 +154,5 @@ export function renderCouplingPoint(
         .attr("r", s.couplingPoint.radius)
         .attr("stroke", s.couplingPoint.stroke)
         .attr("stroke-width", s.couplingPoint.strokeWidth)
-        .attr("fill", s.couplingPoint.fill)
-        .style("pointer-events", "all")
-        .attr("data-source", endpoints.sourceElementId)
-        .attr("data-target", endpoints.targetElementId)
-        .attr("data-output", endpoints.outputName)
-        .attr("data-input", endpoints.inputName);
+        .attr("fill", s.couplingPoint.fill);
 }
