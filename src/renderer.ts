@@ -26,26 +26,41 @@ export function measureTextWidth(
     const maxWidth = style.dimensions.maxWidth;
     const padding = style.dimensions.paddingHorizontal;
 
-    const tempText = selection.append("text")
-        .style("font-family", fontFamily || style.text.fontFamily)
-        .style("font-size", `${style.text.fontSize}px`)
-        .style("font-weight", style.text.fontWeight)
-        .style("visibility", "hidden")
-        .text(text);
-
-    const textNode = tempText.node();
+    const font = `${style.text.fontWeight} ${style.text.fontSize}px ${fontFamily || style.text.fontFamily}`;
     let textWidth = 0;
 
-    if (textNode) {
-        try {
-            textWidth = (textNode as SVGTextElement).getBBox().width;
-        } catch {
-            const avgCharWidth = style.text.fontSize * 0.7;
-            textWidth = text.length * avgCharWidth;
+    // Prefer Canvas 2D measureText — works reliably in both browser and Node.js (with canvas package)
+    try {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+            ctx.font = font;
+            textWidth = ctx.measureText(text).width;
         }
+    } catch {
+        // ignore — fall through to SVG getBBox
     }
 
-    tempText.remove();
+    // Fallback to SVG getBBox (works in real browsers without canvas)
+    if (textWidth === 0) {
+        const tempText = selection.append("text")
+            .style("font-family", fontFamily || style.text.fontFamily)
+            .style("font-size", `${style.text.fontSize}px`)
+            .style("font-weight", style.text.fontWeight)
+            .style("visibility", "hidden")
+            .text(text);
+
+        const textNode = tempText.node();
+        if (textNode) {
+            try {
+                textWidth = (textNode as SVGTextElement).getBBox().width;
+            } catch {
+                const avgCharWidth = style.text.fontSize * 0.7;
+                textWidth = text.length * avgCharWidth;
+            }
+        }
+        tempText.remove();
+    }
 
     const totalWidth = Math.ceil(textWidth + padding);
     return Math.max(minWidth, Math.min(maxWidth, totalWidth));
