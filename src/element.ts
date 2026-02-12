@@ -1,4 +1,5 @@
 import { Selection } from "d3";
+import { N2Style, N2_DEFAULT_STYLE } from "./style";
 
 export class Connection {
     sourceElementId: string;
@@ -114,6 +115,7 @@ export class N2Element {
     isExportMode?: boolean; // Add export mode flag
     widthMeasured?: boolean; // Track if width has been precisely measured
     elementClassId?: string; // Link to library element for auto-updates
+    resolvedStyle?: N2Style; // Resolved style for rendering
 
     constructor(name: string, id: string, type: string) {
         this.name = name;
@@ -129,20 +131,21 @@ export class N2Element {
         this.y = 0
 
         this.width = this.calculateTextWidth(name);
-        this.height = 50;
-        this.radius = 10;
+        this.height = N2_DEFAULT_STYLE.text.fontSize + N2_DEFAULT_STYLE.dimensions.paddingVertical;
+        this.radius = N2_DEFAULT_STYLE.dimensions.cornerRadius;
         this.widthMeasured = false;
     }
 
     // Calculate width based on text length
     private calculateTextWidth(text: string): number {
-        const minWidth = 80;
-        const maxWidth = 250;
-        const padding = 24; // Consistent with precise measurement
+        const s = this.resolvedStyle || N2_DEFAULT_STYLE;
+        const minWidth = s.dimensions.minWidth;
+        const maxWidth = s.dimensions.maxWidth;
+        const padding = s.dimensions.paddingHorizontal;
 
         // Use a rough estimate: average character width * text length + padding
         // This is more reliable than trying to measure DOM elements in constructor
-        const fontSize = 14; // Default font size
+        const fontSize = s.text.fontSize;
         const avgCharWidth = fontSize * 0.7; // Consistent with precise measurement
         const textWidth = text.length * avgCharWidth;
         const totalWidth = Math.ceil(textWidth + padding);
@@ -159,15 +162,16 @@ export class N2Element {
 
     // More precise text width measurement using SVG context
     private measureTextWidth(selection: Selection<any, any, any, any>, text: string): number {
-        const minWidth = 80;
-        const maxWidth = 250;
-        const padding = 24; // Increased padding for better appearance
+        const s = this.resolvedStyle || N2_DEFAULT_STYLE;
+        const minWidth = s.dimensions.minWidth;
+        const maxWidth = s.dimensions.maxWidth;
+        const padding = s.dimensions.paddingHorizontal;
 
         // Create a temporary text element to measure actual width
         const tempText = selection.append("text")
-            .style("font-family", this.fontFamily || 'Arial')
-            .style("font-size", "14px")
-            .style("font-weight", "500") // Match the actual text styling
+            .style("font-family", this.fontFamily || s.text.fontFamily)
+            .style("font-size", `${s.text.fontSize}px`)
+            .style("font-weight", s.text.fontWeight)
             .style("visibility", "hidden")
             .text(text);
 
@@ -179,9 +183,8 @@ export class N2Element {
                 textWidth = (textNode as SVGTextElement).getBBox().width;
             } catch (e) {
                 // Fallback to character-based calculation if getBBox fails
-                // More accurate fallback calculation
-                const fontSize = 14;
-                const avgCharWidth = fontSize * 0.7; // Better estimate for medium-weight fonts
+                const fontSize = s.text.fontSize;
+                const avgCharWidth = fontSize * 0.7;
                 textWidth = text.length * avgCharWidth;
             }
         }
@@ -194,20 +197,25 @@ export class N2Element {
     }
 
     draw(selection: Selection<any, any, any, any>) {
-        let strokeColor = "#2F65A7";
-        let fillColor = "rgba(255, 255, 255, 0.25)"; // Default glassmorphism fill
-        let stroke = 2;
+        const s = this.resolvedStyle || N2_DEFAULT_STYLE;
 
-        // For export mode, always use white fill
+        // Recompute height from style so changes after construction take effect
+        if (this.type !== "group" && this.type !== "partition") {
+            this.height = s.text.fontSize + s.dimensions.paddingVertical;
+        }
+
+        // Resolve stroke color from element type
+        const typeKey = this.type as keyof typeof s.elements;
+        let strokeColor = (s.elements[typeKey]?.strokeColor) || s.elements.discipline.strokeColor;
+        let fillColor: string;
+        let stroke = s.dimensions.strokeWidth;
+
+        // For export mode, always use export fill
         if (this.isExportMode) {
-            fillColor = "#ffffff";
+            fillColor = s.fill.exportMode;
         } else {
             // Use glassmorphism fills for display mode
-            if (this.isDarkMode) {
-                fillColor = "rgba(45, 55, 72, 0.25)"; // Dark mode glassmorphism
-            } else {
-                fillColor = "rgba(255, 255, 255, 0.25)"; // Light mode glassmorphism
-            }
+            fillColor = this.isDarkMode ? s.fill.darkMode : s.fill.lightMode;
         }
 
         // Only measure width precisely once to prevent changes during connection additions
@@ -225,16 +233,8 @@ export class N2Element {
                 this.width += discipline.width;
                 this.height += discipline.height;
             }
-        } else if (this.type == "optimizer") {
-            this.radius = this.height / 2
-            strokeColor = "#702082";
-        } else if (this.type == "solver") {
-            this.radius = this.height / 2
-            strokeColor = "#D86018";
-        }
-
-        if (this.type == "partition") {
-            strokeColor = "#00B2A9"
+        } else if (this.type == "optimizer" || this.type == "solver") {
+            this.radius = this.height / 2;
         }
 
         if (this.width > 0 && this.height > 0) {
@@ -242,6 +242,8 @@ export class N2Element {
             const elementGroup = selection.append("g")
                 .attr("class", "element-group")
                 .attr("data-element-id", this.id);
+
+            const isContainer = this.type === "group" || this.type === "partition";
 
             const rect = elementGroup.append("rect")
                 .attr("id", this.id)
@@ -251,23 +253,23 @@ export class N2Element {
                 .attr("height", this.height)
                 .attr("rx", this.radius)
                 .attr("ry", this.radius)
-                .style("fill", this.type === "group" || this.type === "partition" ? "none" : fillColor)
+                .style("fill", isContainer ? s.fill.groupFill : fillColor)
                 .style("stroke", strokeColor)
                 .style("stroke-width", stroke)
                 .style("pointer-events", "all");
 
             // Add glassmorphism effects for display mode (not export)
-            if (!this.isExportMode && (this.type !== "group" && this.type !== "partition")) {
-                rect.style("backdrop-filter", "blur(8px)")
-                    .style("-webkit-backdrop-filter", "blur(8px)")
-                    .style("border", "1px solid rgba(255, 255, 255, 0.2)");
+            if (!this.isExportMode && !isContainer) {
+                rect.style("backdrop-filter", `blur(${s.glassmorphism.backdropBlur})`)
+                    .style("-webkit-backdrop-filter", `blur(${s.glassmorphism.backdropBlur})`)
+                    .style("border", s.glassmorphism.border);
             }
 
             if (this.type == "partition") {
-                rect.style("stroke-dasharray", ("10, 10"));
+                rect.style("stroke-dasharray", s.dimensions.partitionDashPattern);
             }
 
-            if (this.type != "group" && this.type != "partition") {
+            if (!isContainer) {
                 elementGroup.append("text")
                     .attr("class", "element-text")
                     .attr("data-element-id", this.id)
@@ -276,8 +278,10 @@ export class N2Element {
                     .style("text-anchor", "middle")
                     .attr("dominant-baseline", "middle")
                     .style("pointer-events", "none")
-                    .style("font-family", this.fontFamily || 'Arial') // Apply font family
-                    .style("fill", this.isDarkMode ? "#ffffff" : "#2d3748") // Theme-aware text color
+                    .style("font-family", this.fontFamily || s.text.fontFamily)
+                    .style("font-size", `${s.text.fontSize}px`)
+                    .style("font-weight", s.text.fontWeight)
+                    .style("fill", this.isDarkMode ? s.text.darkColor : s.text.lightColor)
                     .text(this.name);
             }
         }

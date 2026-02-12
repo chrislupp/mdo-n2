@@ -1,5 +1,6 @@
 import { N2Element, Connection } from "./element";
 import { Selection } from "d3";
+import { N2Style, N2StyleInput, resolveStyle } from "./style";
 
 
 export class N2Data {
@@ -9,13 +10,36 @@ export class N2Data {
     isExportMode?: boolean; // Add export mode flag
     isEditMode?: boolean; // Add edit mode flag for connection delete buttons
     errorColor?: string; // Add error color for delete buttons
+    style?: N2StyleInput; // User-provided style overrides
 
     constructor() {
         this.disciplines = [];
     }
 
+    /**
+     * Resolve the full style, applying backward-compatible property overrides.
+     * If `this.fontFamily` is set but `style.text.fontFamily` was not explicitly
+     * provided, the legacy property wins. Same for `errorColor` → `deleteButton.color`.
+     */
+    getResolvedStyle(): N2Style {
+        const resolved = resolveStyle(this.style);
+
+        // Backward compat: fontFamily legacy property
+        if (this.fontFamily && !(this.style?.text?.fontFamily)) {
+            resolved.text.fontFamily = this.fontFamily;
+        }
+
+        // Backward compat: errorColor legacy property
+        if (this.errorColor && !(this.style?.deleteButton?.color)) {
+            resolved.deleteButton.color = this.errorColor;
+        }
+
+        return resolved;
+    }
+
     createDiagram(x_start: number, y_start: number, selection: Selection<any, any, any, any>) {
         const connections: Connection[] = [];
+        const resolved = this.getResolvedStyle();
 
         // Create connection groups first (so they appear behind elements in the DOM)
         selection.append("g").attr("id", "connections");
@@ -26,16 +50,16 @@ export class N2Data {
 
         // Process each discipline and its children recursively
         for (const discipline of this.disciplines) {
-            this.processElement(discipline, currentX, currentY, selection, connections);
+            this.processElement(discipline, currentX, currentY, selection, connections, resolved);
             currentX += discipline.width;
             currentY += discipline.height;
         }
 
         // Draw all connections after elements are drawn
-        this.drawConnections(connections, selection);
+        this.drawConnections(connections, selection, resolved);
     }
 
-    private processElement(element: N2Element, x: number, y: number, selection: Selection<any, any, any, any>, connections: Connection[]) {
+    private processElement(element: N2Element, x: number, y: number, selection: Selection<any, any, any, any>, connections: Connection[], resolved: N2Style) {
         // Set element position
         element.x = x;
         element.y = y;
@@ -44,6 +68,7 @@ export class N2Data {
         element.fontFamily = this.fontFamily;
         element.isDarkMode = this.isDarkMode;
         element.isExportMode = this.isExportMode;
+        element.resolvedStyle = resolved;
 
         // Calculate dimensions for groups/partitions based on children
         if (element.type === "group" || element.type === "partition") {
@@ -64,7 +89,7 @@ export class N2Data {
         let childY = y;
 
         for (const child of element.children) {
-            this.processElement(child, childX, childY, selection, connections);
+            this.processElement(child, childX, childY, selection, connections, resolved);
             childX += child.width;
             childY += child.height;
         }
@@ -78,7 +103,7 @@ export class N2Data {
         }
     }
 
-    private drawConnections(connections: Connection[], selection: Selection<any, any, any, any>) {
+    private drawConnections(connections: Connection[], selection: Selection<any, any, any, any>, resolved: N2Style) {
         for (const conn of connections) {
             const d1 = selection.select("#" + conn.sourceElementId);
             const d2 = selection.select("#" + conn.targetElementId);
@@ -94,9 +119,9 @@ export class N2Data {
             const h2 = parseFloat(d2.attr("height")) || 0;
 
             if (x1 < x2) {
-                this.draw_connection(x1 + w1, y1 + h1 / 2, x2 + w2 / 2, y2, selection, conn.sourceElementId, conn.targetElementId, conn.outputName, conn.inputName);
+                this.draw_connection(x1 + w1, y1 + h1 / 2, x2 + w2 / 2, y2, selection, conn.sourceElementId, conn.targetElementId, conn.outputName, conn.inputName, resolved);
             } else {
-                this.draw_connection(x1, y1 + h1 / 2, x2 + w2 / 2, y2 + h2, selection, conn.sourceElementId, conn.targetElementId, conn.outputName, conn.inputName);
+                this.draw_connection(x1, y1 + h1 / 2, x2 + w2 / 2, y2 + h2, selection, conn.sourceElementId, conn.targetElementId, conn.outputName, conn.inputName, resolved);
             }
         }
     }
@@ -109,7 +134,10 @@ export class N2Data {
         sourceId?: string,
         targetId?: string,
         outputName?: string,
-        inputName?: string) {
+        inputName?: string,
+        resolved?: N2Style) {
+
+        const s = resolved || this.getResolvedStyle();
 
         let conn_group = selection.select<SVGGElement>(`#connections`);
         let couple_group = selection.select<SVGGElement>(`#coupling`);
@@ -126,8 +154,8 @@ export class N2Data {
         conn_group.append("polyline")
             .attr("points", pointsStr)
             .attr("fill", "none")
-            .attr("stroke", "#989C97")
-            .attr("stroke-width", 10);
+            .attr("stroke", s.connection.lineColor)
+            .attr("stroke-width", s.connection.lineWidth);
 
         // Render different coupling points based on edit mode
         if (this.isEditMode) {
@@ -142,25 +170,25 @@ export class N2Data {
                 .style('pointer-events', 'all');
 
             deleteGroup.append('circle')
-                .attr('r', 10)
-                .attr('fill', this.isDarkMode ? '#2E2E2E' : 'white')
-                .attr('stroke', this.errorColor || '#d32f2f') // Use theme error color
-                .attr('stroke-width', 1.5);
+                .attr('r', s.deleteButton.radius)
+                .attr('fill', this.isDarkMode ? s.deleteButton.darkBackground : s.deleteButton.lightBackground)
+                .attr('stroke', s.deleteButton.color)
+                .attr('stroke-width', s.deleteButton.strokeWidth);
 
             deleteGroup.append('path')
                 .attr('d', 'M-4,-4 L4,4 M-4,4 L4,-4')
-                .attr('stroke', this.errorColor || '#d32f2f')
-                .attr('stroke-width', 2)
+                .attr('stroke', s.deleteButton.color)
+                .attr('stroke-width', s.deleteButton.iconStrokeWidth)
                 .attr('stroke-linecap', 'round');
         } else {
             // View mode: Gray circle matching connection line
             couple_group.append('circle')
                 .attr('cx', x_end)
                 .attr('cy', y_start)
-                .attr('r', 7)
-                .attr('stroke', '#6B6F6A')
-                .attr('stroke-width', 1.5)
-                .attr('fill', '#989C97')
+                .attr('r', s.couplingPoint.radius)
+                .attr('stroke', s.couplingPoint.stroke)
+                .attr('stroke-width', s.couplingPoint.strokeWidth)
+                .attr('fill', s.couplingPoint.fill)
                 .style('pointer-events', 'all')
                 .call(circle => {
                     if (sourceId && targetId) {

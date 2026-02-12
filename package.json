@@ -25,6 +25,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "clean": "rm -rf dist",
+    "example": "tsx examples/export-svg.ts",
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
@@ -36,6 +37,7 @@
     "d3": "^7.9.0",
     "jsdom": "^27.0.1",
     "tsup": "^8.4.0",
+    "tsx": "^4.21.0",
     "typescript": "^5.7.0"
   },
   "license": "Apache-2.0"
