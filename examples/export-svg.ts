@@ -12,10 +12,12 @@ import { writeFileSync } from "fs";
 const data = new N2Data();
 data.style = { text: { fontFamily: "Arial" } };
 
-// Create disciplines
-const aero = new N2Element("Aerodynamics", "aero", "discipline");
-const struct = new N2Element("Structures", "struct", "discipline");
-const propulsion = new N2Element("Propulsion", "prop", "discipline");
+// Create optimizer, solver, and disciplines
+const slsqp = new N2Element("SLSQP", "slsqp", "optimizer");
+const aero = new N2Element("Aerodynamics", "aero", "explicit");
+const newton = new N2Element("Newton", "newton", "solver");
+const struct = new N2Element("Structures", "struct", "implicit");
+const propulsion = new N2Element("Propulsion", "prop", "explicit");
 
 // Add inputs/outputs
 aero.addOutput("lift");
@@ -31,7 +33,7 @@ aero.addConnection("struct", "lift", "lift");
 struct.addConnection("aero", "displacement", "displacement");
 propulsion.addConnection("aero", "thrust", "thrust");
 
-data.disciplines.push(aero, struct, propulsion);
+data.disciplines.push(slsqp, aero, newton, struct, propulsion);
 
 // Export to SVG
 const svg = exportSVG(data, { padding: 60, background: "#ffffff" });

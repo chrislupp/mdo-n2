@@ -6,6 +6,8 @@ export type DeepPartial<T> = {
 /** Per-element-type stroke colors. */
 export interface N2ElementStyles {
   discipline: { strokeColor: string };
+  explicit: { strokeColor: string };
+  implicit: { strokeColor: string };
   group: { strokeColor: string };
   optimizer: { strokeColor: string };
   solver: { strokeColor: string };
@@ -70,10 +72,12 @@ export type N2StyleInput = DeepPartial<N2Style>;
 /** Default style values matching all current hardcoded behavior. */
 export const N2_DEFAULT_STYLE: N2Style = {
   elements: {
-    discipline: { strokeColor: "#2F65A7" },
-    group: { strokeColor: "#2F65A7" },
+    discipline: { strokeColor: "#00274C" },
+    explicit: { strokeColor: "#00274C" },
+    implicit: { strokeColor: "#9A3324" },
+    group: { strokeColor: "#00274C" },
     optimizer: { strokeColor: "#702082" },
-    solver: { strokeColor: "#D86018" },
+    solver: { strokeColor: "#575294" },
     partition: { strokeColor: "#00B2A9" },
   },
   fill: {
@@ -99,12 +103,12 @@ export const N2_DEFAULT_STYLE: N2Style = {
     partitionDashPattern: "10, 10",
   },
   connection: {
-    lineColor: "#989C97",
+    lineColor: "#75988d",
     lineWidth: 10,
   },
   couplingPoint: {
-    fill: "#989C97",
-    stroke: "#6B6F6A",
+    fill: "#FFCB05",
+    stroke: "#655A52",
     strokeWidth: 1.5,
     radius: 7,
   },
