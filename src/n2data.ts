@@ -2,11 +2,12 @@ import { N2Element, Connection } from "./element";
 import { Selection } from "d3";
 import { N2Style, N2StyleInput, resolveStyle } from "./style";
 import { layoutDiagram, computeConnectionEndpoints } from "./layout";
-import { RenderOptions, renderElement, renderConnection, renderCouplingPoint, measureTextWidth } from "./renderer";
+import { RenderOptions, renderElement, renderConnection, renderCouplingPoint, measureTextWidth, Process, renderProcess } from "./renderer";
 
 
 export class N2Data {
     disciplines: N2Element[];
+    processes: Process[];
     isDarkMode?: boolean;
     isExportMode?: boolean;
     style?: N2StyleInput;
@@ -17,6 +18,11 @@ export class N2Data {
 
     constructor() {
         this.disciplines = [];
+        this.processes = [];
+    }
+
+    addProcess(steps: string[], arrow?: boolean): void {
+        this.processes.push({ steps, arrow });
     }
 
     getResolvedStyle(): N2Style {
@@ -37,9 +43,10 @@ export class N2Data {
             annotate: this.annotate,
         };
 
-        // Create connection groups first (so they appear behind elements in the DOM)
+        // Create groups in render order (connections behind coupling, processes on top)
         selection.append("g").attr("id", "connections");
         selection.append("g").attr("id", "coupling");
+        selection.append("g").attr("id", "processes");
 
         // Create bound measureWidth callback wrapping renderer.measureTextWidth
         const measureWidth = (element: N2Element, style: N2Style) =>
@@ -60,6 +67,11 @@ export class N2Data {
             }
         };
         renderPostOrder(this.disciplines);
+
+        // Render process lines
+        for (const process of this.processes) {
+            renderProcess(process, (id) => this.findElement(id), selection, options);
+        }
 
         // Compute connection endpoints and render
         const endpoints = computeConnectionEndpoints(allConnections, (id) => this.findElement(id));

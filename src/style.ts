@@ -56,6 +56,14 @@ export interface N2CouplingPointStyles {
   radius: number;
 }
 
+/** Process-line styling. */
+export interface N2ProcessStyles {
+  lineColor: string;
+  lineWidth: number;
+  /** Arrowhead scale factor, 0–1 (0 = hidden, 1 = full size). */
+  arrowScale: number;
+}
+
 /** Full style definition for an N2 diagram. */
 export interface N2Style {
   elements: N2ElementStyles;
@@ -64,6 +72,7 @@ export interface N2Style {
   dimensions: N2DimensionStyles;
   connection: N2ConnectionStyles;
   couplingPoint: N2CouplingPointStyles;
+  process: N2ProcessStyles;
 }
 
 /** User-facing style input — all properties optional. */
@@ -103,7 +112,7 @@ export const N2_DEFAULT_STYLE: N2Style = {
     partitionDashPattern: "10, 10",
   },
   connection: {
-    lineColor: "#75988d",
+    lineColor: "#989C97",
     lineWidth: 10,
   },
   couplingPoint: {
@@ -111,6 +120,11 @@ export const N2_DEFAULT_STYLE: N2Style = {
     stroke: "#655A52",
     strokeWidth: 1.5,
     radius: 7,
+  },
+  process: {
+    lineColor: "#131516",
+    lineWidth: 2,
+    arrowScale: 0.5,
   },
 };
 

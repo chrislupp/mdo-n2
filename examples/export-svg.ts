@@ -35,6 +35,9 @@ propulsion.addConnection("aero", "thrust", "thrust");
 
 data.disciplines.push(slsqp, aero, newton, struct, propulsion);
 
+// Add process line showing execution sequence
+data.addProcess(["slsqp", "aero", "newton", "struct", "prop"]);
+
 // Export to SVG
 const svg = exportSVG(data, { padding: 60, background: "#ffffff" });
 

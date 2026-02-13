@@ -3,6 +3,11 @@ import { N2Element } from "./element";
 import { N2Style, N2_DEFAULT_STYLE } from "./style";
 import { ConnectionEndpoints } from "./layout";
 
+export interface Process {
+    steps: string[];
+    arrow?: boolean;
+}
+
 export interface RenderOptions {
     style: N2Style;
     isDarkMode?: boolean;
@@ -186,5 +191,72 @@ export function renderCouplingPoint(
             .attr("data-target", endpoints.targetElementId)
             .attr("data-output", endpoints.outputName)
             .attr("data-input", endpoints.inputName);
+    }
+}
+
+/**
+ * Render a process line connecting elements in execution order.
+ * Each consecutive pair is connected with an HV path (horizontal then vertical).
+ * An optional arrowhead marker is added at the end of each segment.
+ */
+export function renderProcess(
+    process: Process,
+    findElement: (id: string) => N2Element | null,
+    selection: Selection<any, any, any, any>,
+    options: RenderOptions,
+): void {
+    const s = options.style;
+    const showArrow = process.arrow !== false;
+    const processGroup = selection.select<SVGGElement>("#processes");
+
+    // Define arrowhead marker if needed
+    if (showArrow) {
+        let defs = selection.select<SVGDefsElement>("defs");
+        if (defs.empty()) {
+            defs = selection.append("defs") as any;
+        }
+        if (defs.select("#process-arrow").empty()) {
+            const baseSize = 8;
+            const scale = Math.max(0, Math.min(1, s.process.arrowScale));
+            const size = baseSize * scale;
+            defs.append("marker")
+                .attr("id", "process-arrow")
+                .attr("viewBox", "0 0 10 10")
+                .attr("refX", 10)
+                .attr("refY", 5)
+                .attr("markerWidth", size)
+                .attr("markerHeight", size)
+                .attr("orient", "auto-start-reverse")
+                .append("path")
+                .attr("d", "M 0 0 L 10 5 L 0 10 L 3 5 Z")
+                .attr("fill", s.process.lineColor);
+        }
+    }
+
+    for (let i = 0; i < process.steps.length - 1; i++) {
+        const srcEl = findElement(process.steps[i]);
+        const tgtEl = findElement(process.steps[i + 1]);
+        if (!srcEl || !tgtEl) continue;
+
+        const srcCx = srcEl.x + srcEl.width / 2;
+        const srcCy = srcEl.y + srcEl.height / 2;
+        const tgtCx = tgtEl.x + tgtEl.width / 2;
+        const tgtCy = tgtEl.y + tgtEl.height / 2;
+
+        // Stop the vertical segment at the target element edge so the
+        // arrowhead is visible (not hidden under the element's rect).
+        const tgtEdgeY = tgtCy > srcCy ? tgtEl.y : tgtEl.y + tgtEl.height;
+
+        const d = `M ${srcCx},${srcCy} L ${tgtCx},${srcCy} L ${tgtCx},${tgtEdgeY}`;
+
+        const path = processGroup.append("path")
+            .attr("d", d)
+            .attr("fill", "none")
+            .attr("stroke", s.process.lineColor)
+            .attr("stroke-width", s.process.lineWidth);
+
+        if (showArrow) {
+            path.attr("marker-end", "url(#process-arrow)");
+        }
     }
 }
