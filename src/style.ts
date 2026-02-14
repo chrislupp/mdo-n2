@@ -82,10 +82,10 @@ export type N2StyleInput = DeepPartial<N2Style>;
 export const N2_DEFAULT_STYLE: N2Style = {
   elements: {
     explicit: { strokeColor: "#00274C" },
-    implicit: { strokeColor: "#ff9933" },
+    implicit: { strokeColor: "#2F65A7" },
     group: { strokeColor: "#00274C" },
     driver: { strokeColor: "#702082" },
-    solver: { strokeColor: "#2F65A7" },
+    solver: { strokeColor: "#575294" },
     datablock: { strokeColor: "#9A3324" },
     partition: { strokeColor: "#00B2A9" },
   },
@@ -116,7 +116,7 @@ export const N2_DEFAULT_STYLE: N2Style = {
     lineWidth: 10,
   },
   couplingPoint: {
-    fill: "#CFC096",
+    fill: "#FFCB05",
     stroke: "#655A52",
     strokeWidth: 1.5,
     radius: 7,
