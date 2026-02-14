@@ -1,6 +1,6 @@
 # mdo-n2
 
-Standalone N2 diagram rendering library using D3. Provides classes for building and rendering N2 (design structure matrix) diagrams as SVG.
+Standalone augmented N2 diagram rendering library using D3. Provides classes for building and rendering augmented N2 (design structure matrix) diagrams as SVG.
 
 ## Install
 
@@ -76,7 +76,7 @@ data.style = {
 
 ### `N2Element`
 
-Represents a single element in the N2 diagram.
+Represents a single element in the augmented N2 diagram.
 
 - **Types:** `discipline`, `optimizer`, `solver`, `group`, `partition`
 - **IO:** `addInput(name)`, `addOutput(name)`, `removeInput(name)`, `removeOutput(name)`
