@@ -90,8 +90,8 @@ export const N2_DEFAULT_STYLE: N2Style = {
     partition: { strokeColor: "#00B2A9" },
   },
   fill: {
-    lightMode: "rgba(255, 255, 255, 0.25)",
-    darkMode: "rgba(45, 55, 72, 0.25)",
+    lightMode: "#ffffff",
+    darkMode: "#2d3748",
     exportMode: "#ffffff",
     groupFill: "none",
   },
@@ -116,7 +116,7 @@ export const N2_DEFAULT_STYLE: N2Style = {
     lineWidth: 10,
   },
   couplingPoint: {
-    fill: "#FFCB05",
+    fill: "#FFFFFF",
     stroke: "#655A52",
     strokeWidth: 1.5,
     radius: 7,
