@@ -130,7 +130,7 @@ export function renderElement(
             .style("font-family", options.fontFamily || s.text.fontFamily)
             .style("font-size", `${s.text.fontSize}px`)
             .style("font-weight", s.text.fontWeight)
-            .style("fill", options.isDarkMode ? s.text.darkColor : s.text.lightColor)
+            .style("fill", strokeColor)
             .text(element.name);
 
         if (options.annotate) {

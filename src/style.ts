@@ -11,6 +11,7 @@ export interface N2ElementStyles {
   group: { strokeColor: string };
   optimizer: { strokeColor: string };
   solver: { strokeColor: string };
+  datablock: { strokeColor: string };
   partition: { strokeColor: string };
 }
 
@@ -83,10 +84,11 @@ export const N2_DEFAULT_STYLE: N2Style = {
   elements: {
     discipline: { strokeColor: "#00274C" },
     explicit: { strokeColor: "#00274C" },
-    implicit: { strokeColor: "#fbb040" },
+    implicit: { strokeColor: "#ff9933" },
     group: { strokeColor: "#00274C" },
     optimizer: { strokeColor: "#702082" },
     solver: { strokeColor: "#2F65A7" },
+    datablock: { strokeColor: "#9A3324" },
     partition: { strokeColor: "#00B2A9" },
   },
   fill: {

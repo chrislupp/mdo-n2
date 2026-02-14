@@ -12,7 +12,8 @@ import { writeFileSync } from "fs";
 const data = new N2Data();
 data.style = { text: { fontFamily: "Arial" } };
 
-// Create optimizer, solver, and disciplines
+// Create datablock, optimizer, solver, and disciplines
+const db = new N2Element("Database", "db", "datablock");
 const slsqp = new N2Element("SLSQP", "slsqp", "optimizer");
 const aero = new N2Element("Aerodynamics", "aero", "explicit");
 const newton = new N2Element("Newton", "newton", "solver");
@@ -37,7 +38,7 @@ propulsion.addConnection("aero", "thrust", "thrust");
 const mda = new N2Element("MDA", "mda", "partition");
 mda.children.push(aero, newton, struct);
 
-data.disciplines.push(slsqp, mda, propulsion);
+data.disciplines.push(db, slsqp, mda, propulsion);
 
 // Add process line showing execution sequence (closed loop back to optimizer)
 data.addProcess(["slsqp", "aero", "newton", "struct", "prop", "slsqp"]);
