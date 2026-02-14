@@ -43,7 +43,7 @@ export class N2Data {
             annotate: this.annotate,
         };
 
-        // Auto-populate inputs/outputs on solver/optimizer elements from connections
+        // Auto-populate inputs/outputs on solver/driver elements from connections
         this._resolveConnectionPorts();
 
         // Create groups in render order (connections behind processes, coupling on top)
@@ -106,18 +106,18 @@ export class N2Data {
         this.createDiagram(this._lastXStart, this._lastYStart, selection);
     }
 
-    private static _autoPopulateTypes = new Set(["solver", "optimizer"]);
+    private static _autoPopulateTypes = new Set(["solver", "driver"]);
 
     private _resolveConnectionPorts(): void {
         const walk = (elements: N2Element[]) => {
             for (const el of elements) {
                 walk(el.children);
                 for (const conn of el.conn) {
-                    // Auto-add output on solver/optimizer source
+                    // Auto-add output on solver/driver source
                     if (N2Data._autoPopulateTypes.has(el.type) && conn.outputName) {
                         el.addOutput(conn.outputName);
                     }
-                    // Auto-add input on solver/optimizer target
+                    // Auto-add input on solver/driver target
                     const target = this.findElement(conn.targetElementId);
                     if (target && N2Data._autoPopulateTypes.has(target.type) && conn.inputName) {
                         target.addInput(conn.inputName);

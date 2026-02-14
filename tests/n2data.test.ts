@@ -31,7 +31,7 @@ describe("N2Data.findElement", () => {
   it("finds a nested element", () => {
     const data = new N2Data();
     const parent = makeElement("P", "parent", "group");
-    const child = makeElement("C", "child", "discipline");
+    const child = makeElement("C", "child", "explicit");
     parent.children.push(child);
     data.disciplines.push(parent);
     expect(data.findElement("child")).toBe(child);
@@ -41,7 +41,7 @@ describe("N2Data.findElement", () => {
     const data = new N2Data();
     const root = makeElement("R", "root", "group");
     const mid = makeElement("M", "mid", "group");
-    const leaf = makeElement("L", "leaf", "discipline");
+    const leaf = makeElement("L", "leaf", "explicit");
     mid.children.push(leaf);
     root.children.push(mid);
     data.disciplines.push(root);
@@ -123,7 +123,7 @@ describe("N2Data.findElementAt", () => {
   it("returns deepest child when point overlaps parent and child", () => {
     const data = new N2Data();
     const parent = makeElement("P", "parent", "group");
-    const child = makeElement("C", "child", "discipline");
+    const child = makeElement("C", "child", "explicit");
     parent.children.push(child);
     data.disciplines.push(parent);
 
@@ -173,7 +173,7 @@ describe("N2Data.redraw", () => {
     const polylinesBefore = svg.select("#connections").selectAll("polyline").size();
 
     // Add a new element and connection
-    const gamma = makeElement("Gamma", "gamma", "discipline", {
+    const gamma = makeElement("Gamma", "gamma", "explicit", {
       inputs: ["y"],
     });
     data.disciplines[0].addOutput("y");

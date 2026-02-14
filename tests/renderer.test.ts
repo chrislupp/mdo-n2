@@ -25,7 +25,7 @@ function sampleEndpoints(overrides?: Partial<ConnectionEndpoints>): ConnectionEn
 describe("renderElement", () => {
     it("appends <g> with <rect> and <text> for disciplines", () => {
         const svg = createSvgSelection();
-        const el = makeElement("Disc", "disc", "discipline");
+        const el = makeElement("Disc", "disc", "explicit");
         el.width = 100; el.height = 44; el.x = 5; el.y = 5;
         renderElement(el, svg, defaultOptions());
 
@@ -36,7 +36,7 @@ describe("renderElement", () => {
     });
 
     it("stroke color varies by type", () => {
-        for (const type of ["discipline", "optimizer", "solver", "partition"] as const) {
+        for (const type of ["explicit", "implicit", "driver", "solver", "partition"] as const) {
             const svg = createSvgSelection();
             const el = makeElement("T", `t-${type}`, type);
             if (type === "partition") {
@@ -53,7 +53,7 @@ describe("renderElement", () => {
 
     it("fill color: light mode (default)", () => {
         const svg = createSvgSelection();
-        const el = makeElement("L", "l", "discipline");
+        const el = makeElement("L", "l", "explicit");
         el.width = 100; el.height = 44;
         renderElement(el, svg, defaultOptions());
         expect(svg.select("rect").style("fill")).toBe(N2_DEFAULT_STYLE.fill.lightMode);
@@ -61,7 +61,7 @@ describe("renderElement", () => {
 
     it("fill color: dark mode", () => {
         const svg = createSvgSelection();
-        const el = makeElement("D", "d", "discipline");
+        const el = makeElement("D", "d", "explicit");
         el.width = 100; el.height = 44;
         renderElement(el, svg, defaultOptions({ isDarkMode: true }));
         expect(svg.select("rect").style("fill")).toBe(N2_DEFAULT_STYLE.fill.darkMode);
@@ -69,7 +69,7 @@ describe("renderElement", () => {
 
     it("fill color: export mode", () => {
         const svg = createSvgSelection();
-        const el = makeElement("E", "e", "discipline");
+        const el = makeElement("E", "e", "explicit");
         el.width = 100; el.height = 44;
         renderElement(el, svg, defaultOptions({ isExportMode: true }));
         expect(svg.select("rect").style("fill")).toBe(N2_DEFAULT_STYLE.fill.exportMode);
@@ -93,7 +93,7 @@ describe("renderElement", () => {
 
     it("nothing rendered when width or height is 0", () => {
         const svg = createSvgSelection();
-        const el = makeElement("Z", "z", "discipline");
+        const el = makeElement("Z", "z", "explicit");
         el.width = 0; el.height = 0;
         renderElement(el, svg, defaultOptions());
         expect(svg.select("g.element-group").empty()).toBe(true);
@@ -101,7 +101,7 @@ describe("renderElement", () => {
 
     it("annotate: true adds data-element-id on <g> and <text>", () => {
         const svg = createSvgSelection();
-        const el = makeElement("Ann", "ann-1", "discipline");
+        const el = makeElement("Ann", "ann-1", "explicit");
         el.width = 100; el.height = 44;
         renderElement(el, svg, defaultOptions({ annotate: true }));
 
@@ -112,7 +112,7 @@ describe("renderElement", () => {
 
     it("annotate: false (default) does not add data-element-id", () => {
         const svg = createSvgSelection();
-        const el = makeElement("No", "no-1", "discipline");
+        const el = makeElement("No", "no-1", "explicit");
         el.width = 100; el.height = 44;
         renderElement(el, svg, defaultOptions());
 

@@ -24,8 +24,8 @@ describe("ConnectionValidator.validateConnection", () => {
   let tgt: N2Element;
 
   beforeEach(() => {
-    src = makeElement("Src", "src", "discipline", { outputs: ["x"] });
-    tgt = makeElement("Tgt", "tgt", "discipline", { inputs: ["x"] });
+    src = makeElement("Src", "src", "explicit", { outputs: ["x"] });
+    tgt = makeElement("Tgt", "tgt", "explicit", { inputs: ["x"] });
   });
 
   it("returns valid for a correct connection", () => {
@@ -64,14 +64,14 @@ describe("ConnectionValidator.validateConnection", () => {
 // ---------------------------------------------------------------------------
 describe("ConnectionValidator.validateElementInputsOutputs", () => {
   it("returns valid for a well-formed element", () => {
-    const el = makeElement("E", "e", "discipline", { inputs: ["a"], outputs: ["b"] });
+    const el = makeElement("E", "e", "explicit", { inputs: ["a"], outputs: ["b"] });
     const result = ConnectionValidator.validateElementInputsOutputs(el);
     expect(result.valid).toBe(true);
     expect(result.errors).toHaveLength(0);
   });
 
   it("detects duplicate inputs", () => {
-    const el = new N2Element("E", "e", "discipline");
+    const el = new N2Element("E", "e", "explicit");
     el.inputs.push("a", "a"); // bypass addInput guard
     const result = ConnectionValidator.validateElementInputsOutputs(el);
     expect(result.valid).toBe(false);
@@ -79,7 +79,7 @@ describe("ConnectionValidator.validateElementInputsOutputs", () => {
   });
 
   it("detects duplicate outputs", () => {
-    const el = new N2Element("E", "e", "discipline");
+    const el = new N2Element("E", "e", "explicit");
     el.outputs.push("b", "b");
     const result = ConnectionValidator.validateElementInputsOutputs(el);
     expect(result.valid).toBe(false);
@@ -87,7 +87,7 @@ describe("ConnectionValidator.validateElementInputsOutputs", () => {
   });
 
   it("detects empty/whitespace input names", () => {
-    const el = new N2Element("E", "e", "discipline");
+    const el = new N2Element("E", "e", "explicit");
     el.inputs.push("  ");
     const result = ConnectionValidator.validateElementInputsOutputs(el);
     expect(result.valid).toBe(false);
@@ -95,7 +95,7 @@ describe("ConnectionValidator.validateElementInputsOutputs", () => {
   });
 
   it("accumulates multiple errors", () => {
-    const el = new N2Element("E", "e", "discipline");
+    const el = new N2Element("E", "e", "explicit");
     el.inputs.push("a", "a", " ");
     el.outputs.push("b", "b");
     const result = ConnectionValidator.validateElementInputsOutputs(el);
@@ -108,14 +108,14 @@ describe("ConnectionValidator.validateElementInputsOutputs", () => {
 // ---------------------------------------------------------------------------
 describe("N2Element constructor", () => {
   it("assigns name, id, and type", () => {
-    const el = new N2Element("Foo", "foo", "discipline");
+    const el = new N2Element("Foo", "foo", "explicit");
     expect(el.name).toBe("Foo");
     expect(el.id).toBe("foo");
-    expect(el.type).toBe("discipline");
+    expect(el.type).toBe("explicit");
   });
 
   it("initializes empty arrays", () => {
-    const el = new N2Element("F", "f", "discipline");
+    const el = new N2Element("F", "f", "explicit");
     expect(el.inputs).toEqual([]);
     expect(el.outputs).toEqual([]);
     expect(el.children).toEqual([]);
@@ -123,20 +123,20 @@ describe("N2Element constructor", () => {
   });
 
   it("calculates width from text length, clamped to min/max", () => {
-    const short = new N2Element("Hi", "a", "discipline");
+    const short = new N2Element("Hi", "a", "explicit");
     expect(short.width).toBeGreaterThanOrEqual(N2_DEFAULT_STYLE.dimensions.minWidth);
 
-    const long = new N2Element("A".repeat(200), "b", "discipline");
+    const long = new N2Element("A".repeat(200), "b", "explicit");
     expect(long.width).toBeLessThanOrEqual(N2_DEFAULT_STYLE.dimensions.maxWidth);
   });
 
   it("sets height = fontSize + paddingVertical", () => {
-    const el = new N2Element("X", "x", "discipline");
+    const el = new N2Element("X", "x", "explicit");
     expect(el.height).toBe(N2_DEFAULT_STYLE.text.fontSize + N2_DEFAULT_STYLE.dimensions.paddingVertical);
   });
 
   it("sets radius = cornerRadius", () => {
-    const el = new N2Element("X", "x", "discipline");
+    const el = new N2Element("X", "x", "explicit");
     expect(el.radius).toBe(N2_DEFAULT_STYLE.dimensions.cornerRadius);
   });
 });
@@ -148,7 +148,7 @@ describe("N2Element IO management", () => {
   let el: N2Element;
 
   beforeEach(() => {
-    el = new N2Element("E", "e", "discipline");
+    el = new N2Element("E", "e", "explicit");
   });
 
   it("addInput adds unique trimmed names", () => {

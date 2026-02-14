@@ -37,8 +37,8 @@ describe("estimateTextWidth", () => {
 // ---------------------------------------------------------------------------
 describe("layoutDiagram", () => {
   it("positions elements along the diagonal", () => {
-    const a = makeElement("Alpha", "alpha", "discipline");
-    const b = makeElement("Beta", "beta", "discipline");
+    const a = makeElement("Alpha", "alpha", "explicit");
+    const b = makeElement("Beta", "beta", "explicit");
     layoutDiagram([a, b], 10, 10, N2_DEFAULT_STYLE);
 
     expect(a.x).toBe(10);
@@ -48,15 +48,15 @@ describe("layoutDiagram", () => {
   });
 
   it("recomputes height from style for disciplines", () => {
-    const el = makeElement("X", "x", "discipline");
+    const el = makeElement("X", "x", "explicit");
     el.height = 999; // intentionally wrong
     layoutDiagram([el], 0, 0, N2_DEFAULT_STYLE);
     expect(el.height).toBe(N2_DEFAULT_STYLE.text.fontSize + N2_DEFAULT_STYLE.dimensions.paddingVertical);
   });
 
   it("computes group dimensions from children", () => {
-    const c1 = makeElement("C1", "c1", "discipline");
-    const c2 = makeElement("C2", "c2", "discipline");
+    const c1 = makeElement("C1", "c1", "explicit");
+    const c2 = makeElement("C2", "c2", "explicit");
     const group = makeElement("G", "grp", "group");
     group.children.push(c1, c2);
 
@@ -67,8 +67,8 @@ describe("layoutDiagram", () => {
   });
 
   it("positions children within a group diagonally", () => {
-    const c1 = makeElement("C1", "c1", "discipline");
-    const c2 = makeElement("C2", "c2", "discipline");
+    const c1 = makeElement("C1", "c1", "explicit");
+    const c2 = makeElement("C2", "c2", "explicit");
     const group = makeElement("G", "grp", "group");
     group.children.push(c1, c2);
 
@@ -81,13 +81,13 @@ describe("layoutDiagram", () => {
   });
 
   it("sets radius = height/2 for optimizer/solver", () => {
-    const opt = makeElement("O", "opt", "optimizer");
+    const opt = makeElement("O", "opt", "driver");
     layoutDiagram([opt], 0, 0, N2_DEFAULT_STYLE);
     expect(opt.radius).toBe(opt.height / 2);
   });
 
   it("calls measureWidth and tracks measured IDs", () => {
-    const el = makeElement("X", "x", "discipline");
+    const el = makeElement("X", "x", "explicit");
     const measurer = () => 123;
     const measured = layoutDiagram([el], 0, 0, N2_DEFAULT_STYLE, measurer);
 
@@ -96,7 +96,7 @@ describe("layoutDiagram", () => {
   });
 
   it("does not re-measure already-measured elements", () => {
-    const el = makeElement("X", "x", "discipline");
+    const el = makeElement("X", "x", "explicit");
     let callCount = 0;
     const measurer = () => { callCount++; return 100; };
 
@@ -126,8 +126,8 @@ describe("computeConnectionEndpoints", () => {
   }
 
   it("routes source-left-of-target: right edge to top edge", () => {
-    const a = makeElement("A", "a", "discipline");
-    const b = makeElement("B", "b", "discipline");
+    const a = makeElement("A", "a", "explicit");
+    const b = makeElement("B", "b", "explicit");
     a.x = 0; a.y = 0;
     b.x = 100; b.y = 50;
 
@@ -143,8 +143,8 @@ describe("computeConnectionEndpoints", () => {
   });
 
   it("routes source-right-of-target: left edge to bottom edge", () => {
-    const a = makeElement("A", "a", "discipline");
-    const b = makeElement("B", "b", "discipline");
+    const a = makeElement("A", "a", "explicit");
+    const b = makeElement("B", "b", "explicit");
     a.x = 100; a.y = 50;
     b.x = 0; b.y = 0;
 
@@ -166,8 +166,8 @@ describe("computeConnectionEndpoints", () => {
   });
 
   it("preserves connection metadata in endpoints", () => {
-    const a = makeElement("A", "a", "discipline");
-    const b = makeElement("B", "b", "discipline");
+    const a = makeElement("A", "a", "explicit");
+    const b = makeElement("B", "b", "explicit");
     a.x = 0; a.y = 0; b.x = 100; b.y = 50;
 
     const conn = new Connection("a", "b", "thrust", "lift");

@@ -111,7 +111,7 @@ function layoutElement(
             element.width += child.width;
             element.height += child.height;
         }
-    } else if (element.type === "optimizer" || element.type === "solver") {
+    } else if (element.type === "driver" || element.type === "solver") {
         element.radius = element.height / 2;
     }
 }

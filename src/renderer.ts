@@ -88,7 +88,7 @@ export function renderElement(
 
     // Resolve stroke color from element type
     const typeKey = element.type as keyof typeof s.elements;
-    const strokeColor = s.elements[typeKey]?.strokeColor || s.elements.discipline.strokeColor;
+    const strokeColor = s.elements[typeKey]?.strokeColor || s.elements.explicit.strokeColor;
 
     let fillColor: string;
     if (options.isExportMode) {

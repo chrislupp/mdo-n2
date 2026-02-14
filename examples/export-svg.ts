@@ -14,7 +14,7 @@ data.style = { text: { fontFamily: "Arial" } };
 
 // Create datablock, optimizer, solver, and disciplines
 const db = new N2Element("Database", "db", "datablock");
-const slsqp = new N2Element("SLSQP", "slsqp", "optimizer");
+const slsqp = new N2Element("SLSQP", "slsqp", "driver");
 const aero = new N2Element("Aerodynamics", "aero", "explicit");
 const newton = new N2Element("Newton", "newton", "solver");
 const struct = new N2Element("Structures", "struct", "implicit");

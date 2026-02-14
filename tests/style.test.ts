@@ -22,7 +22,7 @@ describe("N2_DEFAULT_STYLE", () => {
   });
 
   it("has stroke colors for every element type", () => {
-    for (const type of ["discipline", "group", "optimizer", "solver", "partition"] as const) {
+    for (const type of ["explicit", "implicit", "group", "driver", "solver", "datablock", "partition"] as const) {
       expect(N2_DEFAULT_STYLE.elements[type].strokeColor).toMatch(/^#/);
     }
   });
@@ -48,10 +48,10 @@ describe("resolveStyle", () => {
   });
 
   it("overrides a deep nested property", () => {
-    const style = resolveStyle({ elements: { optimizer: { strokeColor: "#FF0000" } } });
-    expect(style.elements.optimizer.strokeColor).toBe("#FF0000");
+    const style = resolveStyle({ elements: { driver: { strokeColor: "#FF0000" } } });
+    expect(style.elements.driver.strokeColor).toBe("#FF0000");
     // other element types unchanged
-    expect(style.elements.discipline.strokeColor).toBe(N2_DEFAULT_STYLE.elements.discipline.strokeColor);
+    expect(style.elements.explicit.strokeColor).toBe(N2_DEFAULT_STYLE.elements.explicit.strokeColor);
   });
 
   it("applies multiple section overrides simultaneously", () => {

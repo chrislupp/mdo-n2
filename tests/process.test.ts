@@ -16,11 +16,11 @@ describe("renderProcess", () => {
         const svg = createSvgSelection();
         svg.append("g").attr("id", "processes");
 
-        const a = makeElement("A", "a", "discipline");
+        const a = makeElement("A", "a", "explicit");
         a.x = 0; a.y = 0; a.width = 80; a.height = 44;
-        const b = makeElement("B", "b", "discipline");
+        const b = makeElement("B", "b", "explicit");
         b.x = 80; b.y = 44; b.width = 80; b.height = 44;
-        const c = makeElement("C", "c", "discipline");
+        const c = makeElement("C", "c", "explicit");
         c.x = 160; c.y = 88; c.width = 80; c.height = 44;
 
         const elements = [a, b, c];
@@ -201,8 +201,8 @@ describe("N2Data.createDiagram with processes", () => {
     it("creates #processes group", () => {
         const svg = createSvgSelection();
         const data = new N2Data();
-        const a = makeElement("A", "a", "discipline");
-        const b = makeElement("B", "b", "discipline");
+        const a = makeElement("A", "a", "explicit");
+        const b = makeElement("B", "b", "explicit");
         data.disciplines.push(a, b);
         data.createDiagram(0, 0, svg);
 
@@ -212,8 +212,8 @@ describe("N2Data.createDiagram with processes", () => {
     it("renders process paths when processes are defined", () => {
         const svg = createSvgSelection();
         const data = new N2Data();
-        const a = makeElement("A", "a", "discipline");
-        const b = makeElement("B", "b", "discipline");
+        const a = makeElement("A", "a", "explicit");
+        const b = makeElement("B", "b", "explicit");
         data.disciplines.push(a, b);
         data.addProcess(["a", "b"]);
         data.createDiagram(0, 0, svg);
@@ -225,8 +225,8 @@ describe("N2Data.createDiagram with processes", () => {
     it("#coupling group appears after #processes in DOM (renders on top)", () => {
         const svg = createSvgSelection();
         const data = new N2Data();
-        const a = makeElement("A", "a", "discipline");
-        const b = makeElement("B", "b", "discipline");
+        const a = makeElement("A", "a", "explicit");
+        const b = makeElement("B", "b", "explicit");
         data.disciplines.push(a, b);
         data.addProcess(["a", "b"]);
         data.createDiagram(0, 0, svg);
@@ -240,8 +240,8 @@ describe("N2Data.createDiagram with processes", () => {
     it("processes persist through redraw", () => {
         const svg = createSvgSelection();
         const data = new N2Data();
-        const a = makeElement("A", "a", "discipline");
-        const b = makeElement("B", "b", "discipline");
+        const a = makeElement("A", "a", "explicit");
+        const b = makeElement("B", "b", "explicit");
         data.disciplines.push(a, b);
         data.addProcess(["a", "b"]);
         data.createDiagram(0, 0, svg);

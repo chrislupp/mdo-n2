@@ -10,7 +10,7 @@ export function createSvgSelection() {
 export function makeElement(
   name: string,
   id: string,
-  type = "discipline",
+  type = "explicit",
   opts?: { inputs?: string[]; outputs?: string[] },
 ): N2Element {
   const el = new N2Element(name, id, type);
@@ -23,10 +23,10 @@ export function makeElement(
 export function makeN2Data() {
   const data = new N2Data();
 
-  const a = makeElement("Alpha", "alpha", "discipline", {
+  const a = makeElement("Alpha", "alpha", "explicit", {
     outputs: ["x"],
   });
-  const b = makeElement("Beta", "beta", "discipline", {
+  const b = makeElement("Beta", "beta", "explicit", {
     inputs: ["x"],
   });
   a.addConnection("beta", "x", "x");
