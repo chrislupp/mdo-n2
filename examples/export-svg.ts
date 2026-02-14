@@ -20,18 +20,31 @@ const newton = new N2Element("Newton", "newton", "solver");
 const struct = new N2Element("Structures", "struct", "implicit");
 const propulsion = new N2Element("Propulsion", "prop", "explicit");
 
-// Add inputs/outputs
+// Add inputs/outputs (solvers/optimizers are auto-populated from connections)
+db.addOutput("data");
+aero.addInput("data");
 aero.addOutput("lift");
 aero.addOutput("drag");
-struct.addInput("lift");
-struct.addOutput("displacement");
 aero.addInput("displacement");
-propulsion.addOutput("thrust");
 aero.addInput("thrust");
+struct.addInput("data");
+struct.addInput("lift");
+struct.addInput("state");
+struct.addOutput("displacement");
+struct.addOutput("residual");
+propulsion.addInput("data");
+propulsion.addOutput("thrust");
 
 // Add connections
+db.addConnection("slsqp", "data", "data");
+db.addConnection("aero", "data", "data");
+db.addConnection("newton", "data", "data");
+db.addConnection("struct", "data", "data");
+db.addConnection("prop", "data", "data");
 aero.addConnection("struct", "lift", "lift");
 struct.addConnection("aero", "displacement", "displacement");
+newton.addConnection("struct", "state", "state");
+struct.addConnection("newton", "residual", "residual");
 propulsion.addConnection("aero", "thrust", "thrust");
 
 // Group aerodynamics through structures in a partition

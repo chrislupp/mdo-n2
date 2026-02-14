@@ -43,10 +43,13 @@ export class N2Data {
             annotate: this.annotate,
         };
 
-        // Create groups in render order (connections behind coupling, processes on top)
+        // Auto-populate inputs/outputs on solver/optimizer elements from connections
+        this._resolveConnectionPorts();
+
+        // Create groups in render order (connections behind processes, coupling on top)
         selection.append("g").attr("id", "connections");
-        selection.append("g").attr("id", "coupling");
         selection.append("g").attr("id", "processes");
+        selection.append("g").attr("id", "coupling");
 
         // Create bound measureWidth callback wrapping renderer.measureTextWidth
         const measureWidth = (element: N2Element, style: N2Style) =>
@@ -101,6 +104,28 @@ export class N2Data {
     redraw(selection: Selection<any, any, any, any>): void {
         selection.selectAll("*").remove();
         this.createDiagram(this._lastXStart, this._lastYStart, selection);
+    }
+
+    private static _autoPopulateTypes = new Set(["solver", "optimizer"]);
+
+    private _resolveConnectionPorts(): void {
+        const walk = (elements: N2Element[]) => {
+            for (const el of elements) {
+                walk(el.children);
+                for (const conn of el.conn) {
+                    // Auto-add output on solver/optimizer source
+                    if (N2Data._autoPopulateTypes.has(el.type) && conn.outputName) {
+                        el.addOutput(conn.outputName);
+                    }
+                    // Auto-add input on solver/optimizer target
+                    const target = this.findElement(conn.targetElementId);
+                    if (target && N2Data._autoPopulateTypes.has(target.type) && conn.inputName) {
+                        target.addInput(conn.inputName);
+                    }
+                }
+            }
+        };
+        walk(this.disciplines);
     }
 
     findElement(id: string): N2Element | null {

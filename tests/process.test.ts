@@ -222,7 +222,7 @@ describe("N2Data.createDiagram with processes", () => {
         expect(paths.size()).toBe(1);
     });
 
-    it("#processes group appears after #coupling in DOM (renders on top)", () => {
+    it("#coupling group appears after #processes in DOM (renders on top)", () => {
         const svg = createSvgSelection();
         const data = new N2Data();
         const a = makeElement("A", "a", "discipline");
@@ -234,7 +234,7 @@ describe("N2Data.createDiagram with processes", () => {
         const groups = svg.selectAll("g").nodes();
         const processIdx = groups.findIndex((g: any) => g.getAttribute("id") === "processes");
         const couplingIdx = groups.findIndex((g: any) => g.getAttribute("id") === "coupling");
-        expect(processIdx).toBeGreaterThan(couplingIdx);
+        expect(couplingIdx).toBeGreaterThan(processIdx);
     });
 
     it("processes persist through redraw", () => {
