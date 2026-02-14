@@ -8,3 +8,7 @@ export { estimateTextWidth, layoutDiagram, computeConnectionEndpoints } from "./
 export type { ConnectionEndpoints, WidthMeasurer } from "./layout";
 export { renderElement, renderConnection, renderCouplingPoint, renderProcess, measureTextWidth } from "./renderer";
 export type { RenderOptions, Process } from "./renderer";
+export { convert } from "./convert";
+export { validateInput } from "./schema";
+export type { N2Input, N2DisciplineInput, N2ConnectionInput } from "./schema";
+export { resolveConnections, parseDottedPath } from "./connections";
