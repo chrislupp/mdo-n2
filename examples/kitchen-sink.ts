@@ -9,6 +9,7 @@ import { N2Data, N2Element, exportSVG } from "../src/index";
 import { writeFileSync } from "fs";
 
 // Recreate the pyXDSM kitchen_sink example
+// Source: https://github.com/mdolab/pyXDSM/blob/main/examples/kitchen_sink.py
 const data = new N2Data();
 data.style = { text: { fontFamily: "Arial" } };
 
@@ -23,71 +24,69 @@ const subopt = new N2Element("SubOpt", "subopt", "driver");       // SUBOPT
 const g1 = new N2Element("G1", "g1", "explicit");                 // GROUP
 const g2 = new N2Element("G2", "g2", "implicit");                 // IGROUP
 const mm = new N2Element("MM", "mm", "explicit");                 // METAMODEL
-const f = new N2Element("F", "f", "explicit");                    // FUNC
-const h = new N2Element("H", "h", "explicit");                    // FUNC
+const F = new N2Element("F", "F", "explicit");                    // FUNC
+const H = new N2Element("H", "H", "explicit");                    // FUNC
 
-// Inputs/outputs for non-driver/solver elements
-d1.addInput("x"); d1.addInput("z"); d1.addInput("y2");
-d1.addOutput("y1"); d1.addOutput("r_y1");
-
-d2.addInput("z"); d2.addInput("y1");
-d2.addOutput("y2"); d2.addOutput("r_y2");
-
-d3.addInput("z"); d3.addInput("y1");
-d3.addOutput("y3");
-
+// Inputs/outputs for disciplines (driver/solver ports auto-populated)
+d1.addInput("x,z,y2"); d1.addOutput("R(y1)");
+d2.addInput("z,y1"); d2.addOutput("R(y2)");
+d3.addInput("z,y1"); d3.addOutput("y3");
 g1.addInput("y3"); g1.addInput("z2");
-g1.addOutput("g1_out");
+g2.addInput("z"); g2.addInput("z2");
+mm.addInput("z2"); mm.addOutput("f");
+F.addInput("x,z"); F.addInput("y1,y2"); F.addInput("f"); F.addOutput("f");
+H.addInput("y1,y2"); H.addOutput("h");
 
-g2.addInput("z2"); g2.addInput("z");
-g2.addOutput("g2_out");
-
-mm.addInput("z2");
-mm.addOutput("mm_f");
-
-f.addInput("x"); f.addInput("z"); f.addInput("y1"); f.addInput("y2");
-f.addOutput("f");
-
-h.addInput("y1"); h.addInput("y2");
-h.addOutput("h");
-
-// Connections from optimizer
-opt.addConnection("d1", "x", "x");
-opt.addConnection("d1", "z", "z");
-opt.addConnection("d2", "z", "z");
-opt.addConnection("d3", "z", "z");
-opt.addConnection("subopt", "z", "z");
+// Connections — one per pyXDSM x.connect() unique (source, target) pair
+// x.connect("opt", "D1", ["x", "z", "y_2"])
+opt.addConnection("d1", "x,z,y2", "x,z,y2");
+// x.connect("opt", "D2", ["z", "y_1"])
+opt.addConnection("d2", "z,y1", "z,y1");
+// x.connect("opt", "D3", "z, y_1")
+opt.addConnection("d3", "z,y1", "z,y1");
+// x.connect("opt", "subopt", "z, y_1")
+opt.addConnection("subopt", "z,y1", "z,y1");
+// x.connect("opt", "G2", "z")
 opt.addConnection("g2", "z", "z");
-opt.addConnection("f", "x", "x");
-opt.addConnection("f", "z", "z");
+// x.connect("opt", "F", "x, z") + x.connect("opt", "F", "y_1, y_2")
+opt.addConnection("F", "x,z", "x,z");
+opt.addConnection("F", "y1,y2", "y1,y2");
+// x.connect("opt", "H", "y_1, y_2")
+opt.addConnection("H", "y1,y2", "y1,y2");
 
-// Connections between disciplines
-d1.addConnection("d2", "y1", "y1");
-d2.addConnection("d1", "y2", "y2");
-d1.addConnection("f", "y1", "y1");
-d2.addConnection("f", "y2", "y2");
-d1.addConnection("h", "y1", "y1");
-d2.addConnection("h", "y2", "y2");
+// x.connect("D3", "G1", "y_3")
 d3.addConnection("g1", "y3", "y3");
 
-// Connections from/to sub-optimizer
+// x.connect("subopt", "G1", "z_2")
 subopt.addConnection("g1", "z2", "z2");
+// x.connect("subopt", "G2", "z_2")
 subopt.addConnection("g2", "z2", "z2");
+// x.connect("subopt", "MM", "z_2")
 subopt.addConnection("mm", "z2", "z2");
-mm.addConnection("subopt", "mm_f", "mm_f");
+// x.connect("subopt", "F", "f")
+subopt.addConnection("F", "f", "f");
 
-// Feedback to optimizer
-d1.addConnection("opt", "r_y1", "r_y1");
-d2.addConnection("opt", "r_y2", "r_y2");
-f.addConnection("opt", "f", "f");
-h.addConnection("opt", "h", "h");
+// x.connect("MM", "subopt", "f")
+mm.addConnection("subopt", "f", "f");
 
-data.disciplines.push(opt, doe, mda, d1, d2, d3, subopt, g1, g2, mm, f, h);
+// x.connect("D1", "opt", r"\mathcal{R}(y_1)")
+d1.addConnection("opt", "R(y1)", "R(y1)");
+// x.connect("D2", "opt", r"\mathcal{R}(y_2)")
+d2.addConnection("opt", "R(y2)", "R(y2)");
+// x.connect("F", "opt", "f")
+F.addConnection("opt", "f", "f");
+// x.connect("H", "opt", "h")
+H.addConnection("opt", "h", "h");
 
-// Main process line (full execution loop)
+data.disciplines.push(opt, doe, mda, d1, d2, d3, subopt, g1, g2, mm, F, H);
+
+// x.add_process(["opt", "DOE", "MDA", "D1", "D2", "subopt", ...], arrow=True)
+// Note: D3 is NOT in the process chain (matches pyXDSM exactly)
 data.addProcess([
-    "opt", "doe", "mda", "d1", "d2", "d3", "subopt", "g1", "g2", "mm", "f", "h", "opt",
+    "opt", "doe", "mda", "d1", "d2", "subopt", "g1", "g2", "mm", "F", "H", "opt",
 ]);
+
+// External inputs/outputs (x.add_input, x.add_output) are not yet supported
 
 // Export to SVG
 const svg = exportSVG(data, { padding: 60, background: "#ffffff" });
