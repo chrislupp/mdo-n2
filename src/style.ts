@@ -83,10 +83,10 @@ export const N2_DEFAULT_STYLE: N2Style = {
   elements: {
     discipline: { strokeColor: "#00274C" },
     explicit: { strokeColor: "#00274C" },
-    implicit: { strokeColor: "#9A3324" },
+    implicit: { strokeColor: "#fbb040" },
     group: { strokeColor: "#00274C" },
     optimizer: { strokeColor: "#702082" },
-    solver: { strokeColor: "#575294" },
+    solver: { strokeColor: "#2F65A7" },
     partition: { strokeColor: "#00B2A9" },
   },
   fill: {
@@ -112,11 +112,11 @@ export const N2_DEFAULT_STYLE: N2Style = {
     partitionDashPattern: "10, 10",
   },
   connection: {
-    lineColor: "#989C97",
+    lineColor: "#d1d3d4",
     lineWidth: 10,
   },
   couplingPoint: {
-    fill: "#FFCB05",
+    fill: "#CFC096",
     stroke: "#655A52",
     strokeWidth: 1.5,
     radius: 7,

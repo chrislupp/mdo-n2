@@ -33,7 +33,11 @@ aero.addConnection("struct", "lift", "lift");
 struct.addConnection("aero", "displacement", "displacement");
 propulsion.addConnection("aero", "thrust", "thrust");
 
-data.disciplines.push(slsqp, aero, newton, struct, propulsion);
+// Group aerodynamics through structures in a partition
+const mda = new N2Element("MDA", "mda", "partition");
+mda.children.push(aero, newton, struct);
+
+data.disciplines.push(slsqp, mda, propulsion);
 
 // Add process line showing execution sequence (closed loop back to optimizer)
 data.addProcess(["slsqp", "aero", "newton", "struct", "prop", "slsqp"]);
