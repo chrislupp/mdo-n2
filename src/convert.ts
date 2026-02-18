@@ -1,15 +1,29 @@
 import { N2Data } from "./n2data";
 import { N2Element } from "./element";
+import { N2Template } from "./template";
 import type { N2StyleInput } from "./style";
 import type { N2Input, N2DisciplineInput, N2ConnectionInput } from "./schema";
 import { resolveConnections } from "./connections";
 
 export function convert(input: N2Input): { data: N2Data; warnings: string[] } {
+  // Phase 0: Build template index
+  const templateIndex = new Map<string, N2Template>();
+  const templates: N2Template[] = [];
+  if (input.templates) {
+    for (const t of input.templates) {
+      const tmpl = new N2Template(t.id, t.name, t.type);
+      if (t.inputs) tmpl.inputs = [...t.inputs];
+      if (t.outputs) tmpl.outputs = [...t.outputs];
+      templateIndex.set(t.id, tmpl);
+      templates.push(tmpl);
+    }
+  }
+
   const elementIndex = new Map<string, N2Element>();
   const allConnections: N2ConnectionInput[] = [];
 
   // Phase 1: Build element tree
-  const rootElements = input.disciplines.map((d) => buildElement(d, elementIndex, allConnections));
+  const rootElements = input.disciplines.map((d) => buildElement(d, elementIndex, allConnections, templateIndex));
 
   // Phase 2: Inject solvers
   for (const disc of input.disciplines) {
@@ -25,6 +39,7 @@ export function convert(input: N2Input): { data: N2Data; warnings: string[] } {
   // Assemble N2Data
   const data = new N2Data();
   data.disciplines = rootElements;
+  data.templates = templates;
   if (input.style) {
     data.style = input.style as N2StyleInput;
   }
@@ -35,10 +50,30 @@ export function convert(input: N2Input): { data: N2Data; warnings: string[] } {
 function buildElement(
   disc: N2DisciplineInput,
   elementIndex: Map<string, N2Element>,
-  allConnections: N2ConnectionInput[]
+  allConnections: N2ConnectionInput[],
+  templateIndex: Map<string, N2Template>
 ): N2Element {
-  const el = new N2Element(disc.name, disc.id, disc.type);
+  // Resolve type from template if templateId is present
+  let type: string = disc.type ?? "explicit";
+  const template = disc.templateId ? templateIndex.get(disc.templateId) : undefined;
+  if (template) {
+    type = template.type;
+  }
 
+  const el = new N2Element(disc.name, disc.id, type);
+
+  if (template) {
+    el.templateId = disc.templateId;
+    // Inputs/outputs come from template
+    for (const input of template.inputs) {
+      el.addInput(input);
+    }
+    for (const output of template.outputs) {
+      el.addOutput(output);
+    }
+  }
+
+  // Explicit inputs/outputs on the discipline (addInput/addOutput skip duplicates)
   if (disc.inputs) {
     for (const input of disc.inputs) {
       el.addInput(input);
@@ -53,7 +88,7 @@ function buildElement(
 
   if (disc.disciplines) {
     for (const child of disc.disciplines) {
-      el.children.push(buildElement(child, elementIndex, allConnections));
+      el.children.push(buildElement(child, elementIndex, allConnections, templateIndex));
     }
   }
 

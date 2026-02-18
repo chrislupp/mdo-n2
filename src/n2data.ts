@@ -1,4 +1,5 @@
 import { N2Element, Connection } from "./element";
+import { N2Template } from "./template";
 import { Selection } from "d3";
 import { N2Style, N2StyleInput, resolveStyle } from "./style";
 import { layoutDiagram, computeConnectionEndpoints } from "./layout";
@@ -7,6 +8,7 @@ import { RenderOptions, renderElement, renderConnection, renderCouplingPoint, me
 
 export class N2Data {
     disciplines: N2Element[];
+    templates: N2Template[];
     processes: Process[];
     isDarkMode?: boolean;
     isExportMode?: boolean;
@@ -18,6 +20,7 @@ export class N2Data {
 
     constructor() {
         this.disciplines = [];
+        this.templates = [];
         this.processes = [];
     }
 

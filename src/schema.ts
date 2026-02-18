@@ -1,13 +1,23 @@
+export interface N2TemplateInput {
+  id: string;
+  name: string;
+  type: string;
+  inputs?: string[];
+  outputs?: string[];
+}
+
 export interface N2Input {
   disciplines: N2DisciplineInput[];
   connections?: N2ConnectionInput[];
+  templates?: N2TemplateInput[];
   style?: Record<string, unknown>;
 }
 
 export interface N2DisciplineInput {
   id: string;
   name: string;
-  type: "explicit" | "implicit" | "solver" | "driver" | "datablock" | "group" | "partition";
+  type?: "explicit" | "implicit" | "solver" | "driver" | "datablock" | "group" | "partition";
+  templateId?: string;
   classifier?: string;
   inputs?: string[];
   outputs?: string[];
@@ -26,6 +36,7 @@ export interface N2ConnectionInput {
 }
 
 const VALID_TYPES = new Set(["explicit", "implicit", "solver", "driver", "datablock", "group", "partition"]);
+const IO_SUPPORTED_TYPES = new Set(["explicit", "implicit", "solver", "driver", "datablock"]);
 
 export function validateInput(data: unknown): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
@@ -42,6 +53,18 @@ export function validateInput(data: unknown): { valid: boolean; errors: string[]
 
   if (obj.disciplines.length === 0) {
     errors.push("'disciplines' array must not be empty");
+  }
+
+  // Validate templates (if present)
+  const templateIds = new Set<string>();
+  if (obj.templates !== undefined) {
+    if (!Array.isArray(obj.templates)) {
+      errors.push("'templates' must be an array");
+    } else {
+      (obj.templates as unknown[]).forEach((t, i) => {
+        validateTemplate(t, `templates[${i}]`, errors, templateIds);
+      });
+    }
   }
 
   const ids = new Set<string>();
@@ -67,8 +90,21 @@ export function validateInput(data: unknown): { valid: boolean; errors: string[]
       errors.push(`${path}: 'name' must be a non-empty string`);
     }
 
-    if (typeof disc.type !== "string" || !VALID_TYPES.has(disc.type)) {
-      errors.push(`${path}: 'type' must be one of: ${[...VALID_TYPES].join(", ")}`);
+    const hasTemplateId = typeof disc.templateId === "string" && disc.templateId !== "";
+
+    if (hasTemplateId) {
+      // Validate templateId reference
+      if (!templateIds.has(disc.templateId as string)) {
+        errors.push(`${path}: templateId '${disc.templateId}' does not reference a defined template`);
+      }
+      // Type is optional when templateId is present
+      if (disc.type !== undefined && (typeof disc.type !== "string" || !VALID_TYPES.has(disc.type))) {
+        errors.push(`${path}: 'type' must be one of: ${[...VALID_TYPES].join(", ")}`);
+      }
+    } else {
+      if (typeof disc.type !== "string" || !VALID_TYPES.has(disc.type)) {
+        errors.push(`${path}: 'type' must be one of: ${[...VALID_TYPES].join(", ")}`);
+      }
     }
 
     if (disc.inputs !== undefined) {
@@ -109,6 +145,44 @@ export function validateInput(data: unknown): { valid: boolean; errors: string[]
   }
 
   return { valid: errors.length === 0, errors };
+}
+
+function validateTemplate(t: unknown, path: string, errors: string[], templateIds: Set<string>): void {
+  if (typeof t !== "object" || t === null || Array.isArray(t)) {
+    errors.push(`${path}: must be an object`);
+    return;
+  }
+
+  const tmpl = t as Record<string, unknown>;
+
+  if (typeof tmpl.id !== "string" || tmpl.id === "") {
+    errors.push(`${path}: 'id' must be a non-empty string`);
+  } else {
+    if (templateIds.has(tmpl.id)) {
+      errors.push(`${path}: duplicate template id '${tmpl.id}'`);
+    }
+    templateIds.add(tmpl.id);
+  }
+
+  if (typeof tmpl.name !== "string" || tmpl.name === "") {
+    errors.push(`${path}: 'name' must be a non-empty string`);
+  }
+
+  if (typeof tmpl.type !== "string" || !IO_SUPPORTED_TYPES.has(tmpl.type)) {
+    errors.push(`${path}: 'type' must be one of: ${[...IO_SUPPORTED_TYPES].join(", ")}`);
+  }
+
+  if (tmpl.inputs !== undefined) {
+    if (!Array.isArray(tmpl.inputs) || !tmpl.inputs.every((i: unknown) => typeof i === "string")) {
+      errors.push(`${path}: 'inputs' must be an array of strings`);
+    }
+  }
+
+  if (tmpl.outputs !== undefined) {
+    if (!Array.isArray(tmpl.outputs) || !tmpl.outputs.every((o: unknown) => typeof o === "string")) {
+      errors.push(`${path}: 'outputs' must be an array of strings`);
+    }
+  }
 }
 
 function validateConnection(c: unknown, path: string, errors: string[]): void {

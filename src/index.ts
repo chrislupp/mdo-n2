@@ -1,5 +1,6 @@
 export { Connection, ConnectionValidator, N2Element } from "./element";
 export { N2Data } from "./n2data";
+export { N2Template } from "./template";
 export { exportSVG } from "./export";
 export type { ExportSVGOptions } from "./export";
 export { N2_DEFAULT_STYLE, resolveStyle } from "./style";
@@ -10,5 +11,5 @@ export { renderElement, renderConnection, renderCouplingPoint, renderProcess, me
 export type { RenderOptions, Process } from "./renderer";
 export { convert } from "./convert";
 export { validateInput } from "./schema";
-export type { N2Input, N2DisciplineInput, N2ConnectionInput } from "./schema";
+export type { N2Input, N2DisciplineInput, N2ConnectionInput, N2TemplateInput } from "./schema";
 export { resolveConnections, parseDottedPath } from "./connections";

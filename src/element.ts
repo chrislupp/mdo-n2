@@ -79,6 +79,7 @@ export class N2Element {
     name: string;
     id: string;
     type: string;
+    templateId?: string;
 
     inputs: string[];
     outputs: string[];
