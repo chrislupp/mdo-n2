@@ -31,9 +31,9 @@ describe("parseDottedPath", () => {
 
 describe("resolveConnections", () => {
   it("wires a simple connection", () => {
-    const src = new N2Element("Source", "src", "discipline");
+    const src = new N2Element("Source", "src", "explicit");
     src.addOutput("x");
-    const tgt = new N2Element("Target", "tgt", "discipline");
+    const tgt = new N2Element("Target", "tgt", "explicit");
     tgt.addInput("x");
 
     const index = new Map([
@@ -52,11 +52,11 @@ describe("resolveConnections", () => {
   });
 
   it("wires multiple sinks", () => {
-    const src = new N2Element("Source", "src", "discipline");
+    const src = new N2Element("Source", "src", "explicit");
     src.addOutput("x");
-    const tgt1 = new N2Element("T1", "t1", "discipline");
+    const tgt1 = new N2Element("T1", "t1", "explicit");
     tgt1.addInput("x");
-    const tgt2 = new N2Element("T2", "t2", "discipline");
+    const tgt2 = new N2Element("T2", "t2", "explicit");
     tgt2.addInput("x");
 
     const index = new Map([
@@ -75,8 +75,8 @@ describe("resolveConnections", () => {
   });
 
   it("auto-adds missing outputs with warning", () => {
-    const src = new N2Element("Source", "src", "discipline");
-    const tgt = new N2Element("Target", "tgt", "discipline");
+    const src = new N2Element("Source", "src", "explicit");
+    const tgt = new N2Element("Target", "tgt", "explicit");
     tgt.addInput("y");
 
     const index = new Map([
@@ -95,9 +95,9 @@ describe("resolveConnections", () => {
   });
 
   it("auto-adds missing inputs with warning", () => {
-    const src = new N2Element("Source", "src", "discipline");
+    const src = new N2Element("Source", "src", "explicit");
     src.addOutput("z");
-    const tgt = new N2Element("Target", "tgt", "discipline");
+    const tgt = new N2Element("Target", "tgt", "explicit");
 
     const index = new Map([
       ["src", src],
@@ -126,7 +126,7 @@ describe("resolveConnections", () => {
   });
 
   it("warns about missing target element", () => {
-    const src = new N2Element("Source", "src", "discipline");
+    const src = new N2Element("Source", "src", "explicit");
     src.addOutput("x");
 
     const index = new Map([["src", src]]);

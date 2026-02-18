@@ -22,7 +22,7 @@ describe("validateInput", () => {
   it("validates a minimal valid input", () => {
     const result = validateInput({
       disciplines: [
-        { id: "a", name: "A", type: "discipline" },
+        { id: "a", name: "A", type: "explicit" },
       ],
     });
     expect(result.valid).toBe(true);
@@ -42,8 +42,8 @@ describe("validateInput", () => {
   it("rejects duplicate ids", () => {
     const result = validateInput({
       disciplines: [
-        { id: "a", name: "A", type: "discipline" },
-        { id: "a", name: "B", type: "discipline" },
+        { id: "a", name: "A", type: "explicit" },
+        { id: "a", name: "B", type: "explicit" },
       ],
     });
     expect(result.valid).toBe(false);
@@ -58,7 +58,7 @@ describe("validateInput", () => {
           name: "Group",
           type: "group",
           disciplines: [
-            { id: "child", name: "Child", type: "discipline" },
+            { id: "child", name: "Child", type: "explicit" },
           ],
         },
       ],
@@ -74,7 +74,7 @@ describe("validateInput", () => {
           name: "Group",
           type: "group",
           disciplines: [
-            { id: "group", name: "Oops", type: "discipline" },
+            { id: "group", name: "Oops", type: "explicit" },
           ],
         },
       ],
@@ -86,7 +86,7 @@ describe("validateInput", () => {
   it("validates connections", () => {
     const result = validateInput({
       disciplines: [
-        { id: "a", name: "A", type: "discipline" },
+        { id: "a", name: "A", type: "explicit" },
       ],
       connections: [
         { source: "a.x", sink: "b.y" },
@@ -99,7 +99,7 @@ describe("validateInput", () => {
   it("rejects invalid connection format", () => {
     const result = validateInput({
       disciplines: [
-        { id: "a", name: "A", type: "discipline" },
+        { id: "a", name: "A", type: "explicit" },
       ],
       connections: [
         { source: "", sink: "b.y" },
@@ -111,7 +111,7 @@ describe("validateInput", () => {
   it("rejects empty sink array", () => {
     const result = validateInput({
       disciplines: [
-        { id: "a", name: "A", type: "discipline" },
+        { id: "a", name: "A", type: "explicit" },
       ],
       connections: [
         { source: "a.x", sink: [] },

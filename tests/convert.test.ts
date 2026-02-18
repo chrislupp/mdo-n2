@@ -6,8 +6,8 @@ describe("convert", () => {
   it("builds flat elements", () => {
     const input: N2Input = {
       disciplines: [
-        { id: "a", name: "A", type: "discipline", inputs: ["x"], outputs: ["y"] },
-        { id: "b", name: "B", type: "discipline", inputs: ["y"], outputs: ["z"] },
+        { id: "a", name: "A", type: "explicit", inputs: ["x"], outputs: ["y"] },
+        { id: "b", name: "B", type: "explicit", inputs: ["y"], outputs: ["z"] },
       ],
     };
 
@@ -27,8 +27,8 @@ describe("convert", () => {
           name: "Group",
           type: "group",
           disciplines: [
-            { id: "child1", name: "Child 1", type: "discipline" },
-            { id: "child2", name: "Child 2", type: "discipline" },
+            { id: "child1", name: "Child 1", type: "explicit" },
+            { id: "child2", name: "Child 2", type: "explicit" },
           ],
         },
       ],
@@ -48,7 +48,7 @@ describe("convert", () => {
           name: "Partition",
           type: "partition",
           disciplines: [
-            { id: "d1", name: "D1", type: "discipline" },
+            { id: "d1", name: "D1", type: "explicit" },
           ],
           solvers: {
             nonlinear: { name: "NonlinearBlockGS" },
@@ -73,7 +73,7 @@ describe("convert", () => {
           name: "Partition",
           type: "partition",
           disciplines: [
-            { id: "d1", name: "D1", type: "discipline" },
+            { id: "d1", name: "D1", type: "explicit" },
           ],
           solvers: {
             nonlinear: { name: "NL Solver" },
@@ -94,8 +94,8 @@ describe("convert", () => {
   it("resolves connections between elements", () => {
     const input: N2Input = {
       disciplines: [
-        { id: "a", name: "A", type: "discipline", outputs: ["x"] },
-        { id: "b", name: "B", type: "discipline", inputs: ["x"] },
+        { id: "a", name: "A", type: "explicit", outputs: ["x"] },
+        { id: "b", name: "B", type: "explicit", inputs: ["x"] },
       ],
       connections: [
         { source: "a.x", sink: "b.x" },
@@ -113,7 +113,7 @@ describe("convert", () => {
   it("passes style through to N2Data", () => {
     const input: N2Input = {
       disciplines: [
-        { id: "a", name: "A", type: "discipline" },
+        { id: "a", name: "A", type: "explicit" },
       ],
       style: { text: { fontSize: 16 } },
     };

@@ -7,7 +7,7 @@ export interface N2Input {
 export interface N2DisciplineInput {
   id: string;
   name: string;
-  type: "discipline" | "optimizer" | "solver" | "group" | "partition";
+  type: "explicit" | "implicit" | "solver" | "driver" | "datablock" | "group" | "partition";
   classifier?: string;
   inputs?: string[];
   outputs?: string[];
@@ -25,7 +25,7 @@ export interface N2ConnectionInput {
   sink: string | string[];
 }
 
-const VALID_TYPES = new Set(["discipline", "optimizer", "solver", "group", "partition"]);
+const VALID_TYPES = new Set(["explicit", "implicit", "solver", "driver", "datablock", "group", "partition"]);
 
 export function validateInput(data: unknown): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
