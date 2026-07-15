@@ -18,6 +18,7 @@ export interface N2DisciplineInput {
   name: string;
   type?: "explicit" | "implicit" | "solver" | "driver" | "datablock" | "group" | "partition";
   templateId?: string;
+  collapsed?: boolean;
   classifier?: string;
   inputs?: string[];
   outputs?: string[];
@@ -105,6 +106,10 @@ export function validateInput(data: unknown): { valid: boolean; errors: string[]
       if (typeof disc.type !== "string" || !VALID_TYPES.has(disc.type)) {
         errors.push(`${path}: 'type' must be one of: ${[...VALID_TYPES].join(", ")}`);
       }
+    }
+
+    if (disc.collapsed !== undefined && typeof disc.collapsed !== "boolean") {
+      errors.push(`${path}: 'collapsed' must be a boolean`);
     }
 
     if (disc.inputs !== undefined) {

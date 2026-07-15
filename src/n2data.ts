@@ -1,8 +1,8 @@
-import { N2Element, Connection } from "./element";
+import { N2Element, Connection, isCollapsedContainer } from "./element";
 import { N2Template } from "./template";
 import { Selection } from "d3";
 import { N2Style, N2StyleInput, resolveStyle } from "./style";
-import { layoutDiagram, computeConnectionEndpoints } from "./layout";
+import { layoutDiagram, computeConnectionEndpoints, buildVisibilityMap, remapConnections, remapProcessSteps } from "./layout";
 import { RenderOptions, renderElement, renderConnection, renderCouplingPoint, measureTextWidth, Process, renderProcess } from "./renderer";
 
 
@@ -61,26 +61,39 @@ export class N2Data {
         // Layout all elements
         layoutDiagram(this.disciplines, xStart, yStart, resolved, measureWidth);
 
-        // Walk all elements (post-order) and render each
+        const vis = buildVisibilityMap(this.disciplines);
+
+        // Walk all elements (post-order) and render each visible one.
+        // Connections are collected from the FULL tree — sources may be hidden
+        // inside a collapsed container and get remapped to its cell below.
         const allConnections: Connection[] = [];
+        const collectConnections = (elements: N2Element[]) => {
+            for (const element of elements) {
+                collectConnections(element.children);
+                allConnections.push(...element.conn);
+            }
+        };
         const renderPostOrder = (elements: N2Element[]) => {
             for (const element of elements) {
-                renderPostOrder(element.children);
-                renderElement(element, selection, options);
-                for (const conn of element.conn) {
-                    allConnections.push(conn);
+                if (isCollapsedContainer(element)) {
+                    collectConnections(element.children);
+                } else {
+                    renderPostOrder(element.children);
                 }
+                renderElement(element, selection, options);
+                allConnections.push(...element.conn);
             }
         };
         renderPostOrder(this.disciplines);
 
-        // Render process lines
+        // Render process lines, remapping steps hidden by collapsed containers
         for (const process of this.processes) {
-            renderProcess(process, (id) => this.findElement(id), selection, options);
+            const steps = remapProcessSteps(process.steps, vis);
+            renderProcess({ steps, arrow: process.arrow }, (id) => this.findElement(id), selection, options);
         }
 
         // Compute connection endpoints and render
-        const endpoints = computeConnectionEndpoints(allConnections, (id) => this.findElement(id));
+        const endpoints = computeConnectionEndpoints(remapConnections(allConnections, vis), (id) => this.findElement(id));
         for (const ep of endpoints) {
             renderConnection(ep, selection, options);
             renderCouplingPoint(ep, selection, options);
@@ -96,7 +109,8 @@ export class N2Data {
                     y >= el.y && y <= el.y + el.height
                 ) {
                     hit = el;
-                    search(el.children);
+                    // Hidden children keep stale coordinates — never hit-test them
+                    if (!isCollapsedContainer(el)) search(el.children);
                 }
             }
         };

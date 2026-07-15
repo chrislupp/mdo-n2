@@ -62,6 +62,10 @@ function buildElement(
 
   const el = new N2Element(disc.name, disc.id, type);
 
+  if (disc.collapsed === true) {
+    el.collapsed = true;
+  }
+
   if (template) {
     el.templateId = disc.templateId;
     // Inputs/outputs come from template

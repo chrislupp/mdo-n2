@@ -1,5 +1,5 @@
 import { Selection } from "d3";
-import { N2Element } from "./element";
+import { N2Element, isCollapsedContainer } from "./element";
 import { N2Style, N2_DEFAULT_STYLE } from "./style";
 import { ConnectionEndpoints } from "./layout";
 
@@ -85,6 +85,7 @@ export function renderElement(
     if (element.width <= 0 || element.height <= 0) return;
 
     const isContainer = element.type === "group" || element.type === "partition";
+    const isCollapsed = isCollapsedContainer(element);
 
     // Resolve stroke color from element type
     const typeKey = element.type as keyof typeof s.elements;
@@ -112,7 +113,7 @@ export function renderElement(
         .attr("height", element.height)
         .attr("rx", element.radius)
         .attr("ry", element.radius)
-        .style("fill", isContainer ? s.fill.groupFill : fillColor)
+        .style("fill", isContainer && !isCollapsed ? s.fill.groupFill : fillColor)
         .style("stroke", strokeColor)
         .style("stroke-width", s.dimensions.strokeWidth);
 
@@ -120,13 +121,16 @@ export function renderElement(
         rect.style("stroke-dasharray", s.dimensions.partitionDashPattern);
     }
 
-    if (!isContainer) {
+    if (!isContainer || isCollapsed) {
+        // Arial cap-height ratio = 0.716 (from OS/2 font metrics table).
+        // Shift baseline down by half the cap height so text is visually centered.
+        const capHeightOffset = s.text.fontSize * 0.716 / 2;
+
         const textEl = elementGroup.append("text")
             .attr("class", "element-text")
             .attr("x", element.x + element.width / 2)
-            .attr("y", element.y + element.height / 2)
-            .style("text-anchor", "middle")
-            .attr("dominant-baseline", "middle")
+            .attr("y", element.y + element.height / 2 + capHeightOffset)
+            .attr("text-anchor", "middle")
             .style("font-family", options.fontFamily || s.text.fontFamily)
             .style("font-size", `${s.text.fontSize}px`)
             .style("font-weight", s.text.fontWeight)

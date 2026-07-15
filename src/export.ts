@@ -1,5 +1,6 @@
 import { create } from "d3";
 import { N2Data } from "./n2data";
+import { isCollapsedContainer } from "./element";
 
 export interface ExportSVGOptions {
   padding?: number;
@@ -27,7 +28,8 @@ export function exportSVG(data: N2Data, options?: ExportSVGOptions): string {
       for (const el of elements) {
         maxX = Math.max(maxX, el.x + el.width);
         maxY = Math.max(maxY, el.y + el.height);
-        if (el.children.length > 0) {
+        // Hidden children keep stale coordinates — exclude them from the bbox
+        if (el.children.length > 0 && !isCollapsedContainer(el)) {
           walk(el.children);
         }
       }

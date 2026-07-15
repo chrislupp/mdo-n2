@@ -75,11 +75,17 @@ export class ConnectionValidator {
 }
 
 
+/** True for a group/partition that is currently collapsed to a single cell. */
+export function isCollapsedContainer(element: N2Element): boolean {
+    return (element.type === "group" || element.type === "partition") && element.collapsed === true;
+}
+
 export class N2Element {
     name: string;
     id: string;
     type: string;
     templateId?: string;
+    collapsed?: boolean;
 
     inputs: string[];
     outputs: string[];

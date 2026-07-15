@@ -1,11 +1,11 @@
-export { Connection, ConnectionValidator, N2Element } from "./element";
+export { Connection, ConnectionValidator, N2Element, isCollapsedContainer } from "./element";
 export { N2Data } from "./n2data";
 export { N2Template } from "./template";
 export { exportSVG } from "./export";
 export type { ExportSVGOptions } from "./export";
 export { N2_DEFAULT_STYLE, resolveStyle } from "./style";
 export type { N2Style, N2StyleInput, N2ProcessStyles } from "./style";
-export { estimateTextWidth, layoutDiagram, computeConnectionEndpoints } from "./layout";
+export { estimateTextWidth, layoutDiagram, computeConnectionEndpoints, buildVisibilityMap, remapConnections, remapProcessSteps } from "./layout";
 export type { ConnectionEndpoints, WidthMeasurer } from "./layout";
 export { renderElement, renderConnection, renderCouplingPoint, renderProcess, measureTextWidth } from "./renderer";
 export type { RenderOptions, Process } from "./renderer";

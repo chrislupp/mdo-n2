@@ -1,4 +1,4 @@
-import { N2Element, Connection } from "./element";
+import { N2Element, Connection, isCollapsedContainer } from "./element";
 import { N2Style, N2_DEFAULT_STYLE } from "./style";
 
 /** Callback signature for precise width measurement (bridges to renderer without importing d3). */
@@ -80,30 +80,39 @@ function layoutElement(
     element.y = y;
 
     const isContainer = element.type === "group" || element.type === "partition";
+    // A collapsed container is laid out as a leaf: sized from its name, children untouched
+    const isLeaf = !isContainer || isCollapsedContainer(element);
 
-    // Recompute height from style for non-containers
-    if (!isContainer) {
+    // Recompute height from style for leaves
+    if (isLeaf) {
         element.height = style.text.fontSize + style.dimensions.paddingVertical;
     }
 
-    // Precisely measure width for non-containers (once)
-    if (!isContainer && measureWidth && !measured.has(element.id)) {
+    // Collapsed containers carry a stale children-sum width; reset to a name-based estimate
+    if (isLeaf && isContainer) {
+        element.width = estimateTextWidth(element.name, style);
+    }
+
+    // Precisely measure width for leaves (once)
+    if (isLeaf && measureWidth && !measured.has(element.id)) {
         element.width = measureWidth(element, style);
         measured.add(element.id);
     }
 
     // Lay out children first (post-order: children before parents for containers)
-    let childX = x;
-    let childY = y;
+    if (!isCollapsedContainer(element)) {
+        let childX = x;
+        let childY = y;
 
-    for (const child of element.children) {
-        layoutElement(child, childX, childY, style, measureWidth, measured);
-        childX += child.width;
-        childY += child.height;
+        for (const child of element.children) {
+            layoutElement(child, childX, childY, style, measureWidth, measured);
+            childX += child.width;
+            childY += child.height;
+        }
     }
 
     // Compute group/partition dimensions from children (single location)
-    if (isContainer) {
+    if (isContainer && !isCollapsedContainer(element)) {
         element.width = 0;
         element.height = 0;
 
@@ -111,9 +120,77 @@ function layoutElement(
             element.width += child.width;
             element.height += child.height;
         }
+
+        // Empty containers would collapse to 0×0 and be invisible/unclickable
+        if (element.children.length === 0) {
+            element.width = style.dimensions.minWidth;
+            element.height = style.text.fontSize + style.dimensions.paddingVertical;
+        }
     } else if (element.type === "driver" || element.type === "solver") {
         element.radius = element.height / 2;
     }
+}
+
+/**
+ * Map every element id to the id of its visible representative:
+ * itself if visible, otherwise the OUTERMOST collapsed ancestor (outer wins).
+ * `map.get(id) === id` means the element is visible.
+ */
+export function buildVisibilityMap(roots: N2Element[]): Map<string, string> {
+    const map = new Map<string, string>();
+
+    const walk = (elements: N2Element[], ancestorRep: string | null) => {
+        for (const el of elements) {
+            map.set(el.id, ancestorRep ?? el.id);
+            const nextRep = ancestorRep ?? (isCollapsedContainer(el) ? el.id : null);
+            walk(el.children, nextRep);
+        }
+    };
+    walk(roots, null);
+
+    return map;
+}
+
+/**
+ * Redirect connections that cross a collapsed boundary to the collapsed
+ * container's cell. Connections fully inside one collapsed container are
+ * dropped; redirected connections are deduplicated per (source, target) pair.
+ * Untouched connections pass through unchanged.
+ */
+export function remapConnections(connections: Connection[], vis: Map<string, string>): Connection[] {
+    const result: Connection[] = [];
+    const seenRemapped = new Set<string>();
+
+    for (const conn of connections) {
+        const srcRep = vis.get(conn.sourceElementId) ?? conn.sourceElementId;
+        const tgtRep = vis.get(conn.targetElementId) ?? conn.targetElementId;
+
+        if (srcRep === conn.sourceElementId && tgtRep === conn.targetElementId) {
+            result.push(conn);
+            continue;
+        }
+        if (srcRep === tgtRep) continue;
+
+        const key = `${srcRep}\u0000${tgtRep}`;
+        if (seenRemapped.has(key)) continue;
+        seenRemapped.add(key);
+        result.push(new Connection(srcRep, tgtRep, conn.outputName, conn.inputName));
+    }
+
+    return result;
+}
+
+/**
+ * Map process steps to their visible representatives, collapsing consecutive
+ * duplicates (a loop through members of a collapsed group becomes one visit).
+ */
+export function remapProcessSteps(steps: string[], vis: Map<string, string>): string[] {
+    const result: string[] = [];
+    for (const step of steps) {
+        const rep = vis.get(step) ?? step;
+        if (result[result.length - 1] !== rep) result.push(rep);
+    }
+    return result;
 }
 
 /**
