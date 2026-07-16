@@ -21,6 +21,12 @@ export interface RenderOptions {
  * with character-based fallback.
  * Extracted from N2Element.measureTextWidth.
  */
+// One shared measuring context and a text-width memo — every redraw measures
+// the same labels, and per-call canvas allocation is measurable jank
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+const widthCache = new Map<string, number>();
+const WIDTH_CACHE_MAX = 2000;
+
 export function measureTextWidth(
     selection: Selection<any, any, any, any>,
     text: string,
@@ -32,18 +38,27 @@ export function measureTextWidth(
     const padding = style.dimensions.paddingHorizontal;
 
     const font = `${style.text.fontWeight} ${style.text.fontSize}px ${fontFamily || style.text.fontFamily}`;
+
+    const cacheKey = `${font} ${text}`;
+    const cached = widthCache.get(cacheKey);
+    if (cached !== undefined) {
+        return Math.max(minWidth, Math.min(maxWidth, Math.ceil(cached + padding)));
+    }
+
     let textWidth = 0;
 
     // Prefer Canvas 2D measureText — works reliably in both browser and Node.js (with canvas package)
     try {
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        if (ctx) {
-            ctx.font = font;
-            textWidth = ctx.measureText(text).width;
+        if (measureCtx === undefined) {
+            measureCtx = document.createElement("canvas").getContext("2d");
+        }
+        if (measureCtx) {
+            measureCtx.font = font;
+            textWidth = measureCtx.measureText(text).width;
         }
     } catch {
         // ignore — fall through to SVG getBBox
+        measureCtx = null;
     }
 
     // Fallback to SVG getBBox (works in real browsers without canvas)
@@ -65,6 +80,11 @@ export function measureTextWidth(
             }
         }
         tempText.remove();
+    }
+
+    if (textWidth > 0) {
+        if (widthCache.size >= WIDTH_CACHE_MAX) widthCache.clear();
+        widthCache.set(cacheKey, textWidth);
     }
 
     const totalWidth = Math.ceil(textWidth + padding);
