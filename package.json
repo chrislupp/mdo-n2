@@ -1,6 +1,7 @@
 {
   "name": "mdo-n2",
   "version": "0.1.0",
+  "packageManager": "npm@11.17.0",
   "description": "D3-based augmented N2 diagram rendering library for browsers and Node.js",
   "keywords": [
     "n2",
@@ -49,7 +50,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "publishConfig": {
     "access": "public"
