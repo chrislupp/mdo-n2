@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-07-23
+
 ### Features
 
 - Typed N2 elements, connections, recursive layout, styling, D3/SVG rendering, process lines, and standalone SVG export.
@@ -30,4 +32,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 mdo-n2 is pre-1.0 software. Its API may change before the first stable major
 release.
 
-[Unreleased]: https://github.com/chrislupp/mdo-n2/compare/7e15c0b...HEAD
+[Unreleased]: https://github.com/chrislupp/mdo-n2/compare/0.1.0...HEAD
+[0.1.0]: https://github.com/chrislupp/mdo-n2/releases/tag/0.1.0
