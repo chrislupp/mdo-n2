@@ -76,4 +76,39 @@ describe("resolveStyle", () => {
     resolveStyle({ text: { fontSize: 99 } });
     expect(N2_DEFAULT_STYLE).toEqual(before);
   });
+
+  it("ignores prototype-pollution and unknown keys", () => {
+    const malicious = JSON.parse(`{
+      "__proto__": { "polluted": true },
+      "text": {
+        "__proto__": { "nestedPolluted": true },
+        "fontSize": 18,
+        "unknown": "ignored"
+      }
+    }`);
+
+    try {
+      const resolved = resolveStyle(malicious);
+
+      expect(resolved.text.fontSize).toBe(18);
+      expect((resolved.text as any).unknown).toBeUndefined();
+      expect(({} as any).polluted).toBeUndefined();
+      expect(({} as any).nestedPolluted).toBeUndefined();
+    } finally {
+      delete (Object.prototype as any).polluted;
+      delete (Object.prototype as any).nestedPolluted;
+    }
+  });
+
+  it("ignores values whose runtime type does not match the style schema", () => {
+    const malformed = {
+      text: "not-an-object",
+      dimensions: { minWidth: "wide" },
+    } as unknown as Parameters<typeof resolveStyle>[0];
+
+    const resolved = resolveStyle(malformed);
+
+    expect(resolved.text).toEqual(N2_DEFAULT_STYLE.text);
+    expect(resolved.dimensions.minWidth).toBe(N2_DEFAULT_STYLE.dimensions.minWidth);
+  });
 });

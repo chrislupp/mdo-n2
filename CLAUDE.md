@@ -10,7 +10,7 @@ mdo-n2 is a TypeScript/D3.js library for rendering augmented N2 (Design Structur
 
 | Command | Purpose |
 |---------|---------|
-| `npm run build` | Build with tsup (ESM + CJS + declarations) |
+| `npm run build` | Build with tsdown (ESM + CJS + declarations) |
 | `npm run dev` | Build in watch mode |
 | `npm test` | Run tests once (vitest) |
 | `npm run test:watch` | Run tests in watch mode |

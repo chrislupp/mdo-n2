@@ -131,18 +131,22 @@ export const N2_DEFAULT_STYLE: N2Style = {
 /** Deep-merge a partial style input onto cloned defaults. */
 function deepMerge<T extends Record<string, any>>(target: T, source: DeepPartial<T>): T {
   for (const key of Object.keys(source) as (keyof T)[]) {
+    // Treat the default style as a schema: unknown and inherited keys (notably
+    // __proto__ and constructor) must never be copied into the result.
+    if (!Object.prototype.hasOwnProperty.call(target, key)) continue;
+
     const sourceVal = source[key];
     if (sourceVal === undefined) continue;
+    const targetVal = target[key];
 
-    if (
-      typeof sourceVal === "object" &&
-      sourceVal !== null &&
-      !Array.isArray(sourceVal) &&
-      typeof target[key] === "object" &&
-      target[key] !== null
-    ) {
-      deepMerge(target[key] as Record<string, any>, sourceVal as Record<string, any>);
-    } else {
+    const sourceIsObject =
+      typeof sourceVal === "object" && sourceVal !== null && !Array.isArray(sourceVal);
+    const targetIsObject =
+      typeof targetVal === "object" && targetVal !== null && !Array.isArray(targetVal);
+
+    if (sourceIsObject && targetIsObject) {
+      deepMerge(targetVal as Record<string, any>, sourceVal as Record<string, any>);
+    } else if (!sourceIsObject && !targetIsObject && typeof sourceVal === typeof targetVal) {
       (target as any)[key] = sourceVal;
     }
   }

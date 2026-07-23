@@ -8,6 +8,12 @@ function defaultOptions(overrides?: Partial<RenderOptions>): RenderOptions {
     return { style: N2_DEFAULT_STYLE, ...overrides };
 }
 
+function normalizedStyleValue(property: string, value: string): string {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    element.style.setProperty(property, value);
+    return element.style.getPropertyValue(property);
+}
+
 function sampleEndpoints(overrides?: Partial<ConnectionEndpoints>): ConnectionEndpoints {
     return {
         sourceElementId: "src",
@@ -47,7 +53,7 @@ describe("renderElement", () => {
             if (el.height === 0) { el.height = 44; }
             renderElement(el, svg, defaultOptions());
             const stroke = svg.select("rect").style("stroke");
-            expect(stroke).toBe(N2_DEFAULT_STYLE.elements[type].strokeColor);
+            expect(stroke).toBe(normalizedStyleValue("stroke", N2_DEFAULT_STYLE.elements[type].strokeColor));
         }
     });
 
@@ -56,7 +62,7 @@ describe("renderElement", () => {
         const el = makeElement("L", "l", "explicit");
         el.width = 100; el.height = 44;
         renderElement(el, svg, defaultOptions());
-        expect(svg.select("rect").style("fill")).toBe(N2_DEFAULT_STYLE.fill.lightMode);
+        expect(svg.select("rect").style("fill")).toBe(normalizedStyleValue("fill", N2_DEFAULT_STYLE.fill.lightMode));
     });
 
     it("fill color: dark mode", () => {
@@ -64,7 +70,7 @@ describe("renderElement", () => {
         const el = makeElement("D", "d", "explicit");
         el.width = 100; el.height = 44;
         renderElement(el, svg, defaultOptions({ isDarkMode: true }));
-        expect(svg.select("rect").style("fill")).toBe(N2_DEFAULT_STYLE.fill.darkMode);
+        expect(svg.select("rect").style("fill")).toBe(normalizedStyleValue("fill", N2_DEFAULT_STYLE.fill.darkMode));
     });
 
     it("fill color: export mode", () => {
@@ -72,7 +78,7 @@ describe("renderElement", () => {
         const el = makeElement("E", "e", "explicit");
         el.width = 100; el.height = 44;
         renderElement(el, svg, defaultOptions({ isExportMode: true }));
-        expect(svg.select("rect").style("fill")).toBe(N2_DEFAULT_STYLE.fill.exportMode);
+        expect(svg.select("rect").style("fill")).toBe(normalizedStyleValue("fill", N2_DEFAULT_STYLE.fill.exportMode));
     });
 
     it("partition gets dash pattern", () => {
