@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- Corrected npm 12 tarball path handling, skipped unsupported provenance for private source repositories, and added recovery for partially completed releases.
+
 ## [0.1.0] - 2026-07-23
 
 ### Features
