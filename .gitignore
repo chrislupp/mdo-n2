@@ -25,3 +25,6 @@ Thumbs.db
 
 # Generated example output
 examples/*.svg
+
+# Generated public release review PDFs
+/pa_output/
