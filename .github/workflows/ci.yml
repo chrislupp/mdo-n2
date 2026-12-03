@@ -54,6 +54,10 @@ jobs:
     name: Dependency and secret scan
     if: github.event_name == 'pull_request' && github.base_ref == 'develop'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # gitleaks-action lists the pull request's commits to scope the scan.
+      pull-requests: read
     steps:
       - name: Check out mdo-n2
         uses: actions/checkout@v6
