@@ -1,4 +1,4 @@
-# Generate with Papercut 1.1.0+: papercut --config .papercut.yaml
+# Generate with Papercut 1.2.0+ (embedded Typst): papercut --config .papercut.yaml
 # Paths and display titles are relative to the project root (this directory).
 # Keep this review manifest scoped to first-party source and configuration.
 
@@ -12,13 +12,12 @@ cover_page:
   title: "mdo-n2 - Source Code"
   authors: "Christopher A. Lupp"
   description: |
-    Public release review
-
     mdo-n2 is a TypeScript and D3 library for building, laying out,
     rendering, and exporting augmented N2 (Design Structure Matrix)
     diagrams for multidisciplinary design optimization.
 
-    This listing contains the library source, tests, examples, project
+    An overview of the library with example diagrams precedes the listing,
+    which contains the library source, tests, examples, project
     documentation, and build and release configuration. Third-party
     dependencies, lockfiles, generated bundles and SVG output, and local
     scratch files are omitted.
@@ -49,9 +48,13 @@ cover_page:
       right: "0.5 in"
       bottom: "2 in"
 
+markdown_report:
+  enabled: true
+  path: public_release/report.md
+
 files:
   # Explicit review manifest: add new source files here when they are added.
-  # Titles keep Papercut 1.1.0 from printing absolute paths in the PDF.
+  # Titles keep the PDF from printing absolute paths.
   - path: "README.md"
     title: "README.md"
   - path: "LICENSE"
@@ -157,7 +160,8 @@ header:
 
 footer:
   enabled: true
-  center: "Distribution A: Distribution Unlimited"
+  # Replace the placeholder with mdo-n2's assigned public-release case number.
+  center: "Distribution A: Distribution Unlimited, case number: AFRL-2026-XXXX"
   right: "{date}"
   font_size: 8
 

@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Corrected npm 12 tarball path handling, skipped unsupported provenance for private source repositories, and added recovery for partially completed releases.
 
+### Documentation & Infrastructure
+
+- The public-release packet (`.papercut.yaml`) now follows Prelude's setup: it targets Papercut 1.2.0 (embedded Typst), opens with an overview of the library and example diagrams (`public_release/`), and carries the case number, left as `AFRL-2026-XXXX`, in every page footer as well as on the cover.
+
 ## [0.1.0] - 2026-07-23
 
 ### Features
