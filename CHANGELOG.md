@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 ### Bug Fixes
 
 - Expanded groups and partitions are drawn a few pixels outside their children instead of exactly on their borders, where a dashed group boundary read as part of the corner children's own borders. The space is the new `dimensions.containerPadding` style option, 6 by default; set it to 0 for the previous layout.
@@ -46,5 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 mdo-n2 is pre-1.0 software. Its API may change before the first stable major
 release.
 
-[Unreleased]: https://github.com/chrislupp/mdo-n2/compare/0.1.0...HEAD
 [0.1.0]: https://github.com/chrislupp/mdo-n2/releases/tag/0.1.0
+
+[Unreleased]: https://github.com/chrislupp/mdo-n2/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/chrislupp/mdo-n2/releases/tag/0.2.0
