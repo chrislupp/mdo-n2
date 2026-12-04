@@ -62,8 +62,9 @@ describe("layoutDiagram", () => {
 
     layoutDiagram([group], 0, 0, N2_DEFAULT_STYLE);
 
-    expect(group.width).toBe(c1.width + c2.width);
-    expect(group.height).toBe(c1.height + c2.height);
+    const pad = N2_DEFAULT_STYLE.dimensions.containerPadding;
+    expect(group.width).toBe(c1.width + c2.width + 2 * pad);
+    expect(group.height).toBe(c1.height + c2.height + 2 * pad);
   });
 
   it("positions children within a group diagonally", () => {
@@ -74,10 +75,41 @@ describe("layoutDiagram", () => {
 
     layoutDiagram([group], 5, 5, N2_DEFAULT_STYLE);
 
-    expect(c1.x).toBe(5);
-    expect(c1.y).toBe(5);
-    expect(c2.x).toBe(5 + c1.width);
-    expect(c2.y).toBe(5 + c1.height);
+    const pad = N2_DEFAULT_STYLE.dimensions.containerPadding;
+    expect(c1.x).toBe(5 + pad);
+    expect(c1.y).toBe(5 + pad);
+    expect(c2.x).toBe(5 + pad + c1.width);
+    expect(c2.y).toBe(5 + pad + c1.height);
+  });
+
+  // The boundary would otherwise lie on the borders of the children at its
+  // corners, so a dashed group line read as part of a child's own border.
+  it("keeps an expanded container's boundary clear of its children", () => {
+    const c1 = makeElement("C1", "c1", "explicit");
+    const c2 = makeElement("C2", "c2", "explicit");
+    const group = makeElement("G", "grp", "group");
+    group.children.push(c1, c2);
+    const next = makeElement("N", "n", "explicit");
+
+    layoutDiagram([group, next], 0, 0, N2_DEFAULT_STYLE);
+
+    expect(c1.x - group.x).toBe(N2_DEFAULT_STYLE.dimensions.containerPadding);
+    expect(group.x + group.width - (c2.x + c2.width)).toBe(N2_DEFAULT_STYLE.dimensions.containerPadding);
+    // The diagonal stays contiguous outside the container.
+    expect(next.x).toBe(group.x + group.width);
+    expect(next.y).toBe(group.y + group.height);
+  });
+
+  it("lays children flush against the container when the padding is zero", () => {
+    const c1 = makeElement("C1", "c1", "explicit");
+    const group = makeElement("G", "grp", "group");
+    group.children.push(c1);
+    const style = { ...N2_DEFAULT_STYLE, dimensions: { ...N2_DEFAULT_STYLE.dimensions, containerPadding: 0 } };
+
+    layoutDiagram([group], 0, 0, style);
+
+    expect(c1.x).toBe(0);
+    expect(group.width).toBe(c1.width);
   });
 
   it("sets radius = height/2 for optimizer/solver", () => {

@@ -1,0 +1,172 @@
+# Generate with Papercut 1.2.0+ (embedded Typst): papercut --config .papercut.yaml
+# Paths and display titles are relative to the project root (this directory).
+# Keep this review manifest scoped to first-party source and configuration.
+
+output:
+  mode: single
+  directory: ./pa_output
+  filename: mdo-n2_source.pdf
+
+cover_page:
+  enabled: true
+  title: "mdo-n2 - Source Code"
+  authors: "Christopher A. Lupp"
+  description: |
+    mdo-n2 is a TypeScript and D3 library for building, laying out,
+    rendering, and exporting augmented N2 (Design Structure Matrix)
+    diagrams for multidisciplinary design optimization.
+
+    An overview of the library with example diagrams precedes the listing,
+    which contains the library source, tests, examples, project
+    documentation, and build and release configuration. Third-party
+    dependencies, lockfiles, generated bundles and SVG output, and local
+    scratch files are omitted.
+  location: "https://github.com/chrislupp/mdo-n2"
+  include_toc: true
+  title_font_size: 24
+  text_font_size: 10
+  header:
+    enabled: false
+  footer:
+    enabled: true
+    # Replace the placeholder with mdo-n2's assigned public-release case number.
+    text: |
+      Distribution A: This work has been cleared for public release,
+      distribution unlimited, case number: AFRL-2026-XXXX. The views expressed
+      are those of the authors and do not reflect the official guidance or
+      position of the United States Government, the Department of Defense or of
+      the United States Air Force.
+
+      Statement from DoD: The Appearance of external hyperlinks does not
+      constitute endorsement by the United States Department of Defense (DoD) of
+      the linked websites, of the information, products, or services contained
+      therein. The DoD does not exercise any editorial, security, or other
+      control over the information you may find at these locations.
+    font_size: 8
+    margins:
+      left: "0.5 in"
+      right: "0.5 in"
+      bottom: "2 in"
+
+markdown_report:
+  enabled: true
+  path: public_release/report.md
+
+files:
+  # Explicit review manifest: add new source files here when they are added.
+  # Titles keep the PDF from printing absolute paths.
+  - path: "README.md"
+    title: "README.md"
+  - path: "LICENSE"
+    title: "LICENSE"
+  - path: "CHANGELOG.md"
+    title: "CHANGELOG.md"
+  - path: "src/connections.ts"
+    title: "src/connections.ts"
+  - path: "src/convert.ts"
+    title: "src/convert.ts"
+  - path: "src/element.ts"
+    title: "src/element.ts"
+  - path: "src/export.ts"
+    title: "src/export.ts"
+  - path: "src/index.ts"
+    title: "src/index.ts"
+  - path: "src/layout.ts"
+    title: "src/layout.ts"
+  - path: "src/n2data.ts"
+    title: "src/n2data.ts"
+  - path: "src/renderer.ts"
+    title: "src/renderer.ts"
+  - path: "src/schema.ts"
+    title: "src/schema.ts"
+  - path: "src/style.ts"
+    title: "src/style.ts"
+  - path: "src/template.ts"
+    title: "src/template.ts"
+  - path: "tests/collapse.test.ts"
+    title: "tests/collapse.test.ts"
+  - path: "tests/connections.test.ts"
+    title: "tests/connections.test.ts"
+  - path: "tests/convert.test.ts"
+    title: "tests/convert.test.ts"
+  - path: "tests/element.test.ts"
+    title: "tests/element.test.ts"
+  - path: "tests/export.test.ts"
+    title: "tests/export.test.ts"
+  - path: "tests/layout.test.ts"
+    title: "tests/layout.test.ts"
+  - path: "tests/n2data.test.ts"
+    title: "tests/n2data.test.ts"
+  - path: "tests/process.test.ts"
+    title: "tests/process.test.ts"
+  - path: "tests/renderer.test.ts"
+    title: "tests/renderer.test.ts"
+  - path: "tests/schema.test.ts"
+    title: "tests/schema.test.ts"
+  - path: "tests/setup.ts"
+    title: "tests/setup.ts"
+  - path: "tests/style.test.ts"
+    title: "tests/style.test.ts"
+  - path: "tests/template.test.ts"
+    title: "tests/template.test.ts"
+  - path: "examples/export-svg.ts"
+    title: "examples/export-svg.ts"
+  - path: "examples/kitchen-sink.ts"
+    title: "examples/kitchen-sink.ts"
+  - path: "scripts/verify-package.mjs"
+    title: "scripts/verify-package.mjs"
+  - path: "package.json"
+    title: "package.json"
+  - path: "tsconfig.json"
+    title: "tsconfig.json"
+  - path: "tsdown.config.ts"
+    title: "tsdown.config.ts"
+  - path: "vitest.config.ts"
+    title: "vitest.config.ts"
+  - path: ".nvmrc"
+    title: ".nvmrc"
+  - path: ".gitignore"
+    title: ".gitignore"
+  - path: ".github/workflows/ci.yml"
+    title: ".github/workflows/ci.yml"
+  - path: ".github/workflows/release.yml"
+    title: ".github/workflows/release.yml"
+  - path: ".papercut.yaml"
+    title: ".papercut.yaml"
+
+syntax_highlighting:
+  enabled: true
+  theme: vscode-light
+
+page:
+  size: Letter
+  margins:
+    top: "0.75 in"
+    bottom: "0.75 in"
+    left: "0.75 in"
+    right: "0.75 in"
+  font_size: 9
+  line_numbers: true
+  line_number_separator: true
+  wrap_long_lines: true
+  wrap_indent: 4
+  line_spacing: 1.2
+
+header:
+  enabled: true
+  left: "mdo-n2 - Source Code"
+  right: "Page {page}/{total}"
+  font_size: 8
+
+footer:
+  enabled: true
+  # Replace the placeholder with mdo-n2's assigned public-release case number.
+  center: "Distribution A: Distribution Unlimited, case number: AFRL-2026-XXXX"
+  right: "{date}"
+  font_size: 8
+
+metadata:
+  title: "mdo-n2 - Source Code"
+  author: "Christopher A. Lupp"
+  subject: "Source code for public release review"
+  keywords: [mdo-n2, source code, public release review, N2, MDO]

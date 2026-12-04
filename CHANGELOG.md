@@ -9,7 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug Fixes
 
+- Expanded groups and partitions are drawn a few pixels outside their children instead of exactly on their borders, where a dashed group boundary read as part of the corner children's own borders. The space is the new `dimensions.containerPadding` style option, 6 by default; set it to 0 for the previous layout.
 - Corrected npm 12 tarball path handling, skipped unsupported provenance for private source repositories, and added recovery for partially completed releases.
+
+### Security
+
+- Updated locked development dependencies (Vite, Vitest, undici, nanoid, PostCSS, and source-map-js) to clear published npm advisories.
+
+### Documentation & Infrastructure
+
+- The public-release packet (`.papercut.yaml`) now follows Prelude's setup: it targets Papercut 1.2.0 (embedded Typst), opens with an overview of the library and example diagrams (`public_release/`), and carries the case number, left as `AFRL-2026-XXXX`, in every page footer as well as on the cover.
+- Granted the pull-request secret scan read access to pull requests so gitleaks can list the commits it scans.
 
 ## [0.1.0] - 2026-07-23
 
