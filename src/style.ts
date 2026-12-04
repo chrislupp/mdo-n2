@@ -40,6 +40,12 @@ export interface N2DimensionStyles {
   cornerRadius: number;
   strokeWidth: number;
   partitionDashPattern: string;
+  /**
+   * Space between an expanded group or partition and its children. Without it
+   * the container's boundary is drawn exactly over the borders of the children
+   * on its corners, so a dashed group line reads as part of a child's border.
+   */
+  containerPadding: number;
 }
 
 /** Polyline connection styling. */
@@ -110,6 +116,7 @@ export const N2_DEFAULT_STYLE: N2Style = {
     cornerRadius: 10,
     strokeWidth: 2,
     partitionDashPattern: "10, 10",
+    containerPadding: 6,
   },
   connection: {
     lineColor: "#d1d3d4",

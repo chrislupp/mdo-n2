@@ -99,10 +99,14 @@ function layoutElement(
         measured.add(element.id);
     }
 
+    // Children sit inside an expanded container's padding, so its boundary has
+    // its own space rather than lying on the children's borders.
+    const padding = isContainer && element.children.length > 0 ? Math.max(0, style.dimensions.containerPadding) : 0;
+
     // Lay out children first (post-order: children before parents for containers)
     if (!isCollapsedContainer(element)) {
-        let childX = x;
-        let childY = y;
+        let childX = x + padding;
+        let childY = y + padding;
 
         for (const child of element.children) {
             layoutElement(child, childX, childY, style, measureWidth, measured);
@@ -120,6 +124,8 @@ function layoutElement(
             element.width += child.width;
             element.height += child.height;
         }
+        element.width += padding * 2;
+        element.height += padding * 2;
 
         // Empty containers would collapse to 0×0 and be invisible/unclickable
         if (element.children.length === 0) {
