@@ -12,7 +12,7 @@ Apache-2.0.
 
 ### Requirements
 
-- Node.js 22.18+ or 24.11+; `.nvmrc` selects the Node 24 LTS line
+- Node.js 22.22.2+ or 24.15+; `.nvmrc` selects the Node 24 LTS line
 - npm 11.17.0 for repository dependency and release operations
 - Bun 1.3.14 when exercising the optional Bun consumer smoke test
 

@@ -146,7 +146,7 @@ Element labels and IDs are written through DOM APIs rather than raw markup. Trea
 
 ## Development
 
-Development requires Node.js 22.18+ or 24.11+; the repository's `.nvmrc` selects Node 24.
+Development requires Node.js 22.22.2+ or 24.15+; the repository's `.nvmrc` selects Node 24.
 
 ```bash
 npm install           # install development dependencies

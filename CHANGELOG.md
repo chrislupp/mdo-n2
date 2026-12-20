@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Updated the locked `semver` (via the optional `canvas` peer's `prebuild-install`) to 7.8.6 to clear a moderate ReDoS advisory (GHSA-rfgr-cjwv-66j6).
+
+### Documentation & Infrastructure
+
+- The public-release packet (`.papercut.yaml`) now carries the assigned case number, `AFRL-2026-2488`, on the cover and in every page footer in place of the `AFRL-2026-XXXX` placeholder.
+- Every TypeScript and JavaScript source file (library, tests, examples, scripts, and build configuration) now opens with the Apache-2.0 license notice, the Distribution A public-release statement (`AFRL-2026-2488`), and the DoD disclaimers.
+- Updated development dependencies: Vitest 5, jsdom 30, `@types/jsdom` 30, tsdown 0.23, TypeScript 7.1, Vite 8.4.4, tsx 4.23.16, and the pinned esbuild override to 0.28.2. jsdom 30 raises the development Node.js requirement to 22.22.2+ or 24.15+.
+
 ## [0.2.0] - 2026-12-04
 
 ### Bug Fixes
