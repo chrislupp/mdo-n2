@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation & Infrastructure
+
+- The public-release packet (`.papercut.yaml`) now carries the assigned case number, `AFRL-2026-2488`, on the cover and in every page footer in place of the `AFRL-2026-XXXX` placeholder.
+- Every TypeScript and JavaScript source file (library, tests, examples, scripts, and build configuration) now opens with the Apache-2.0 license notice, the Distribution A public-release statement (`AFRL-2026-2488`), and the DoD disclaimers.
+
 ## [0.2.0] - 2026-12-04
 
 ### Bug Fixes
